@@ -20,7 +20,8 @@ Many thanks to my sponsors, no matter how much or how little they donated. Spons
 
 ## [10.3.0] - 2026/11/16
 
-* Upgraded ObjectBox to v6 (preview), which adds Swift Package Manager support on iOS/macOS, so apps no longer need CocoaPods for FMTC
+* Upgraded ObjectBox to v6 (release candidate), which adds Swift Package Manager support on iOS/macOS, so apps no longer need CocoaPods for FMTC
+* ObjectBox v6 no longer applies the `kotlin-android` plugin, so FMTC no longer blocks Android apps using AGP 9's built-in Kotlin (`android.builtInKotlin=true`)
 * Requires Flutter 3.44+ / Dart 3.12+ and Android 7.0 (API 24)+, as ObjectBox v6 does
 
 ## [10.1.2] - 2025/11/17
