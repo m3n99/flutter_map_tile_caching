@@ -2,10 +2,10 @@ part of '../main.dart';
 
 class _HorizontalLayout extends StatefulWidget {
   const _HorizontalLayout({
-    required DraggableScrollableController bottomSheetOuterController,
+    required this._bottomSheetOuterController,
     required this.mapMode,
     required this.selectedTab,
-  }) : _bottomSheetOuterController = bottomSheetOuterController;
+  });
 
   final DraggableScrollableController _bottomSheetOuterController;
   final MapViewMode mapMode;

@@ -47,18 +47,16 @@ class DownloadProgressMaskerRenderObject extends SingleChildRenderObjectWidget {
 
 class _DownloadProgressMaskerRenderer extends RenderProxyBox {
   _DownloadProgressMaskerRenderer({
-    required bool isVisible,
-    required MapCamera mapCamera,
+    required this._isVisible,
+    required this._mapCamera,
     required this.minZoom,
     required this.maxZoom,
     required this.tileSize,
-  })  : assert(
+  }) : assert(
           maxZoom - minZoom < 32,
           'Unable to work with the large numbers that result from handling the '
           'difference of `maxZoom` & `minZoom`',
-        ),
-        _mapCamera = mapCamera,
-        _isVisible = isVisible {
+        ) {
     // Precalculate for more efficient greyscale amount calculations later
     _maxSubtilesCountPerZoomLevel = Uint64List((maxZoom - minZoom) + 1);
     int p = 0;

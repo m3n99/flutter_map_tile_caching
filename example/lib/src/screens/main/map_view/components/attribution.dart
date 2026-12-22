@@ -19,64 +19,92 @@ class Attribution extends StatelessWidget {
   final BrowseStoreStrategy? otherStoresStrategy;
 
   @override
-  Widget build(BuildContext context) => RichAttributionWidget(
-        alignment: AttributionAlignment.bottomLeft,
-        popupInitialDisplayDuration: const Duration(seconds: 3),
-        popupBorderRadius: BorderRadius.circular(12),
-        attributions: [
-          TextSourceAttribution(Uri.parse(urlTemplate).host),
-          const TextSourceAttribution(
-            'For demonstration purposes only',
-            prependCopyright: false,
-            textStyle: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          const TextSourceAttribution(
-            'Offline mapping made with FMTC',
-            prependCopyright: false,
-            textStyle: TextStyle(fontStyle: FontStyle.italic),
-          ),
-          LogoSourceAttribution(
-            mode == MapViewMode.standard
-                ? const Icon(Icons.bug_report)
-                : const SizedBox.shrink(),
-            tooltip: 'Show resolved store configuration',
-            onTap: () => showDialog(
-              context: context,
-              builder: (context) => AlertDialog.adaptive(
-                title: const Text('Resolved store configuration'),
-                content: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      stores.entries.isEmpty
-                          ? 'No stores set explicitly'
-                          : stores.entries
-                              .map(
-                                (e) => '${e.key}: ${e.value ?? 'Explicitly '
-                                    'disabled'}',
-                              )
-                              .join('\n'),
-                    ),
-                    Text(
-                      otherStoresStrategy == null
-                          ? 'No other stores in use'
-                          : 'All unspecified stores: $otherStoresStrategy',
-                    ),
-                  ],
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Understood'),
-                  ),
-                ],
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return SafeArea(
+      child: ExpandableAttributionLayer(
+        alignment: Alignment.bottomLeft,
+        backgroundColor: colorScheme.surface,
+        foregroundColor: colorScheme.onSurface,
+        adjacentPersistentChild: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            Tooltip(
+              message: 'flutter_map',
+              child: Image.asset(
+                'lib/assets/flutter_map_logo.png',
+                package: 'flutter_map',
+                height: 24,
               ),
             ),
+            Tooltip(
+              message: 'flutter_map_tile_caching',
+              child: Image.asset('assets/icons/ProjectIcon.png', height: 24),
+            ),
+            if (mode == MapViewMode.standard)
+              IconButton(
+                onPressed: () => _showStoreConfiguration(context),
+                tooltip: 'Show resolved store configuration',
+                icon: const Icon(Icons.bug_report),
+              ),
+          ],
+        ),
+        expandedBuilder: (context) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('© ${Uri.parse(urlTemplate).host}'),
+            const Text(
+              'For demonstration purposes only',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const Text(
+              'Offline mapping made with FMTC',
+              style: TextStyle(fontStyle: FontStyle.italic),
+            ),
+            const Text(
+              "Made with 'flutter_map'",
+              style: TextStyle(fontStyle: FontStyle.italic),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showStoreConfiguration(BuildContext context) => showDialog(
+    context: context,
+    builder: (context) => AlertDialog.adaptive(
+      title: const Text('Resolved store configuration'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            stores.entries.isEmpty
+                ? 'No stores set explicitly'
+                : stores.entries
+                      .map(
+                        (e) =>
+                            '${e.key}: ${e.value ?? 'Explicitly '
+                                    'disabled'}',
+                      )
+                      .join('\n'),
           ),
-          LogoSourceAttribution(
-            Image.asset('assets/icons/ProjectIcon.png'),
-            tooltip: 'flutter_map_tile_caching',
+          Text(
+            otherStoresStrategy == null
+                ? 'No other stores in use'
+                : 'All unspecified stores: $otherStoresStrategy',
           ),
         ],
-      );
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Understood'),
+        ),
+      ],
+    ),
+  );
 }

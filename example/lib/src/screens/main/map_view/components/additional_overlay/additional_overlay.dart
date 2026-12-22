@@ -84,8 +84,7 @@ class AdditionalOverlay extends StatelessWidget {
 
 class _HeightZeroRenderer extends RenderBox
     with RenderObjectWithChildMixin<RenderBox>, RenderProxyBoxMixin<RenderBox> {
-  _HeightZeroRenderer({required bool useChildHeight})
-      : _useChildHeight = useChildHeight;
+  _HeightZeroRenderer({required this._useChildHeight});
 
   bool get useChildHeight => _useChildHeight;
   bool _useChildHeight;

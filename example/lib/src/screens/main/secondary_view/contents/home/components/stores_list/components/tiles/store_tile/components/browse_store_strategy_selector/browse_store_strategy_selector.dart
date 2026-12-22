@@ -58,7 +58,6 @@ class BrowseStoreStrategySelector extends StatelessWidget {
         );
 
     // Parameter meaning obvious from context, also callback
-    // ignore: avoid_positional_boolean_parameters
     void changedInheritCheckbox(bool? value) {
       final provider = context.read<GeneralProvider>();
 
@@ -72,7 +71,6 @@ class BrowseStoreStrategySelector extends StatelessWidget {
     }
 
     // Parameter meaning obvious from context, also callback
-    // ignore: avoid_positional_boolean_parameters
     void changedExplicitlyExcludeCheckbox(bool? value) {
       final provider = context.read<GeneralProvider>();
 
@@ -99,7 +97,7 @@ class BrowseStoreStrategySelector extends StatelessWidget {
               transitionBuilder: (child, animation) => SizeTransition(
                 sizeFactor: Tween<double>(begin: 0, end: 1).animate(animation),
                 axis: Axis.horizontal,
-                axisAlignment: 1,
+                alignment: AlignmentDirectional.topEnd,
                 child: SlideTransition(
                   position: Tween<Offset>(
                     begin: const Offset(1, 0),

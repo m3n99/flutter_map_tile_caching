@@ -86,41 +86,39 @@ class _DownloadingViewBottomSheetState
                           if (context.select<DownloadingProvider, bool>(
                             (p) => !p.isComplete,
                           ))
-                            _isPausing
-                                ? const AspectRatio(
-                                    aspectRatio: 1,
-                                    child: Center(
-                                      child: SizedBox.square(
-                                        dimension: 24,
-                                        child: CircularProgressIndicator
-                                            .adaptive(),
-                                      ),
-                                    ),
-                                  )
-                                : context.select<DownloadingProvider, bool>(
-                                    (p) => p.isPaused,
-                                  )
-                                    ? TextButton.icon(
-                                        onPressed: () {
-                                          context
-                                              .read<DownloadingProvider>()
-                                              .resume();
-                                          setState(() {});
-                                        },
-                                        icon: const Icon(Icons.play_arrow),
-                                        label: const Text('Resume'),
-                                      )
-                                    : TextButton.icon(
-                                        onPressed: () async {
-                                          setState(() => _isPausing = true);
-                                          await context
-                                              .read<DownloadingProvider>()
-                                              .pause();
-                                          setState(() => _isPausing = false);
-                                        },
-                                        icon: const Icon(Icons.pause),
-                                        label: const Text('Pause'),
-                                      ),
+                            if (_isPausing)
+                              const AspectRatio(
+                                aspectRatio: 1,
+                                child: Center(
+                                  child: SizedBox.square(
+                                    dimension: 24,
+                                    child: CircularProgressIndicator.adaptive(),
+                                  ),
+                                ),
+                              )
+                            else if (context.select<DownloadingProvider, bool>(
+                              (p) => p.isPaused,
+                            ))
+                              TextButton.icon(
+                                onPressed: () {
+                                  context.read<DownloadingProvider>().resume();
+                                  setState(() {});
+                                },
+                                icon: const Icon(Icons.play_arrow),
+                                label: const Text('Resume'),
+                              )
+                            else
+                              TextButton.icon(
+                                onPressed: () async {
+                                  setState(() => _isPausing = true);
+                                  await context
+                                      .read<DownloadingProvider>()
+                                      .pause();
+                                  setState(() => _isPausing = false);
+                                },
+                                icon: const Icon(Icons.pause),
+                                label: const Text('Pause'),
+                              ),
                         ],
                       ),
                     ),

@@ -1,5 +1,9 @@
 include: jaffa_lints.yaml
 
+# Overrides editor settings, to match `lines_longer_than_80_chars`
+formatter:
+  page_width: 80
+
 analyzer:
   exclude:
     - lib/**.g.dart

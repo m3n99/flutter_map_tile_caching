@@ -139,7 +139,7 @@ class _CustomSingleSlidableActionState extends State<CustomSingleSlidableAction>
                 layoutBuilder: (currentChild, previousChildren) => Stack(
                   children: <Widget>[
                     ...previousChildren,
-                    if (currentChild != null) currentChild,
+                    ?currentChild,
                   ],
                 ),
                 child: widget.showLoader

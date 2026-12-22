@@ -119,7 +119,8 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
 
     // Obtain the `RootIsolateToken` to enable the worker isolate to use
     // ObjectBox
-    rootIsolateToken ??= ServicesBinding.rootIsolateToken ??
+    final resolvedRootIsolateToken = rootIsolateToken ??
+        ServicesBinding.rootIsolateToken ??
         (throw StateError(
           'Unable to start FMTC in a background thread without access to a '
           '`RootIsolateToken`',
@@ -210,7 +211,7 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
           rootDirectory: this.rootDirectory,
           maxDatabaseSize: maxDatabaseSize,
           macosApplicationGroup: macosApplicationGroup,
-          rootIsolateToken: rootIsolateToken,
+          rootIsolateToken: resolvedRootIsolateToken,
         ),
         onExit: receivePort.sendPort,
         debugName: '[FMTC] ObjectBox Backend Worker',
@@ -461,7 +462,7 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
   @override
   Future<Map<String, int>> removeOldestTilesAboveLimit({
     required List<String> storeNames,
-  }) async {
+  }) {
     // By sharing a single completer, all invocations of this method during the
     // debounce period will return the same result at the same time
     if (_rotalResultCompleter?.isCompleted ?? true) {

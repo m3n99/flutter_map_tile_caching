@@ -79,11 +79,9 @@ class _StoreTileState extends State<StoreTile>
                   dismissThreshold: _dismissThreshold,
                   onDismissed: () {},
                   confirmDismiss: () async {
-                    unawaited(
-                      Navigator.of(context).pushNamed(
-                        StoreEditorPopup.route,
-                        arguments: widget.storeName,
-                      ),
+                    Navigator.of(context).pushNamed(
+                      StoreEditorPopup.route,
+                      arguments: widget.storeName,
                     );
                     return false;
                   },

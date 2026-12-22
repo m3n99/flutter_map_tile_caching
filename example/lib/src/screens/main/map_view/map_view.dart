@@ -101,11 +101,11 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
         flags: InteractiveFlag.all &
             ~InteractiveFlag.rotate &
             ~InteractiveFlag.doubleTapZoom,
-        scrollWheelVelocity: 0.002,
+        scrollZoomOptions: ScrollZoomOptions.snap(zoomRate: 0.002),
       ),
       keepAlive: true,
       backgroundColor: const Color(0xFFaad3df),
-      onTap: (_, __) {
+      onTap: (_, _) {
         if (!_isInRegionSelectMode) return;
 
         final provider = context.read<RegionSelectionProvider>();
@@ -150,11 +150,11 @@ class _MapViewState extends State<MapView> with TickerProviderStateMixin {
             }
         }
       },
-      onSecondaryTap: (_, __) {
+      onSecondaryTap: (_, _) {
         if (!_isInRegionSelectMode) return;
         context.read<RegionSelectionProvider>().removeLastCoordinate();
       },
-      onLongPress: (_, __) {
+      onLongPress: (_, _) {
         if (!_isInRegionSelectMode) return;
         context.read<RegionSelectionProvider>().removeLastCoordinate();
       },

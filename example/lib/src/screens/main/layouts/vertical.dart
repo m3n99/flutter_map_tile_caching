@@ -2,11 +2,11 @@ part of '../main.dart';
 
 class _VerticalLayout extends StatelessWidget {
   const _VerticalLayout({
-    required DraggableScrollableController bottomSheetOuterController,
+    required this._bottomSheetOuterController,
     required this.mapMode,
     required this.selectedTab,
     required this.constrainedHeight,
-  }) : _bottomSheetOuterController = bottomSheetOuterController;
+  });
 
   final DraggableScrollableController _bottomSheetOuterController;
   final MapViewMode mapMode;

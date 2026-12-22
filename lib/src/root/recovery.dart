@@ -55,7 +55,7 @@ class RootRecovery {
   ///
   /// {@macro fmtc.rootRecovery.failedDefinition}
   Future<Iterable<({bool isFailed, RecoveredRegion region})>>
-  get recoverableRegions async =>
+  get recoverableRegions =>
       FMTCBackendAccess.internal.listRecoverableRegions().then(
         (rs) => rs.map(
           (r) => (isFailed: !_downloadsOngoing.contains(r.id), region: r),
@@ -76,7 +76,7 @@ class RootRecovery {
   }
 
   /// {@macro fmtc.backend.cancelRecovery}
-  Future<void> cancel(int id) async =>
+  Future<void> cancel(int id) =>
       FMTCBackendAccess.internal.cancelRecovery(id: id);
 }
 

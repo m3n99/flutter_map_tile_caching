@@ -38,13 +38,13 @@ class SecondaryViewSide extends StatelessWidget {
       transitionBuilder: (child, animation) => SizeTransition(
         sizeFactor: Tween<double>(begin: 0, end: 1).animate(animation),
         axis: Axis.horizontal,
-        axisAlignment: -1,
+        alignment: AlignmentDirectional.topStart,
         child: child,
       ),
       layoutBuilder: (currentChild, previousChildren) => Stack(
         children: <Widget>[
           ...previousChildren,
-          if (currentChild != null) currentChild,
+          ?currentChild,
         ],
       ),
       child: Offstage(
