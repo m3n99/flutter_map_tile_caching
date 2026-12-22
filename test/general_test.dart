@@ -5,8 +5,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_tile_caching/custom_backend_api.dart';
 import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -788,6 +790,54 @@ void main() {
             tileB128.bytes,
           );
         },
+      );
+
+      tearDownAll(
+        () => FMTCObjectBoxBackend()
+            .uninitialise(deleteRoot: true, immediate: true),
+      );
+    },
+    timeout: const Timeout(Duration(seconds: 1)),
+  );
+
+  group(
+    'Recovery',
+    () {
+      setUpAll(() async {
+        await FMTCObjectBoxBackend().initialise(useInMemoryDatabase: true);
+
+        final backend = FMTCBackendAccessThreadSafe.internal.duplicate();
+        await backend.initialise();
+        for (final id in [1, 2]) {
+          await backend.startRecovery(
+            id: id,
+            storeName: 'store$id',
+            region: const CircleRegion(LatLng(51.5, -0.1), 5).toDownloadable(
+              minZoom: 1,
+              maxZoom: 5,
+              options: TileLayer(),
+            ),
+            tilesCount: 10,
+          );
+        }
+        await backend.uninitialise();
+      });
+
+      test(
+        'Get region by ID',
+        () async {
+          final result = await FMTCRoot.recovery.getRecoverableRegion(2);
+          expect(result?.isFailed, true);
+          expect(result?.region.id, 2);
+          expect(result?.region.storeName, 'store2');
+          expect(result?.region.region, isA<CircleRegion>());
+        },
+      );
+
+      test(
+        'Get region by unknown ID returns `null`',
+        () async =>
+            expect(await FMTCRoot.recovery.getRecoverableRegion(3), null),
       );
 
       tearDownAll(
