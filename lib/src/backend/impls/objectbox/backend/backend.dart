@@ -63,14 +63,13 @@ final class FMTCObjectBoxBackend implements FMTCBackend {
     String? macosApplicationGroup,
     RootIsolateToken? rootIsolateToken,
     @visibleForTesting bool useInMemoryDatabase = false,
-  }) =>
-      FMTCObjectBoxBackendInternal._instance.initialise(
-        rootDirectory: rootDirectory,
-        maxDatabaseSize: maxDatabaseSize,
-        macosApplicationGroup: macosApplicationGroup,
-        useInMemoryDatabase: useInMemoryDatabase,
-        rootIsolateToken: rootIsolateToken,
-      );
+  }) => FMTCObjectBoxBackendInternal._instance.initialise(
+    rootDirectory: rootDirectory,
+    maxDatabaseSize: maxDatabaseSize,
+    macosApplicationGroup: macosApplicationGroup,
+    useInMemoryDatabase: useInMemoryDatabase,
+    rootIsolateToken: rootIsolateToken,
+  );
 
   /// {@macro fmtc.backend.uninitialise}
   ///
@@ -83,7 +82,8 @@ final class FMTCObjectBoxBackend implements FMTCBackend {
   Future<void> uninitialise({
     bool deleteRoot = false,
     bool immediate = false,
-  }) =>
-      FMTCObjectBoxBackendInternal._instance
-          .uninitialise(deleteRoot: deleteRoot, immediate: immediate);
+  }) => FMTCObjectBoxBackendInternal._instance.uninitialise(
+    deleteRoot: deleteRoot,
+    immediate: immediate,
+  );
 }

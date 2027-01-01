@@ -61,20 +61,19 @@ class FMTCStore {
     ValueNotifier<TileLoadingInterceptorMap>? tileLoadingInterceptor,
     Map<String, String>? headers,
     Client? httpClient,
-  }) =>
-      FMTCTileProvider(
-        stores: {storeName: storeStrategy},
-        otherStoresStrategy: otherStoresStrategy,
-        loadingStrategy: loadingStrategy,
-        useOtherStoresAsFallbackOnly: useOtherStoresAsFallbackOnly,
-        recordHitsAndMisses: recordHitsAndMisses,
-        cachedValidDuration: cachedValidDuration,
-        urlTransformer: urlTransformer,
-        errorHandler: errorHandler,
-        tileLoadingInterceptor: tileLoadingInterceptor,
-        headers: headers,
-        httpClient: httpClient,
-      );
+  }) => FMTCTileProvider(
+    stores: {storeName: storeStrategy},
+    otherStoresStrategy: otherStoresStrategy,
+    loadingStrategy: loadingStrategy,
+    useOtherStoresAsFallbackOnly: useOtherStoresAsFallbackOnly,
+    recordHitsAndMisses: recordHitsAndMisses,
+    cachedValidDuration: cachedValidDuration,
+    urlTransformer: urlTransformer,
+    errorHandler: errorHandler,
+    tileLoadingInterceptor: tileLoadingInterceptor,
+    headers: headers,
+    httpClient: httpClient,
+  );
 
   @override
   bool operator ==(Object other) =>

@@ -10,7 +10,8 @@ Future<void> _worker(
     int maxDatabaseSize,
     String? macosApplicationGroup,
     RootIsolateToken rootIsolateToken,
-  }) input,
+  })
+  input,
 ) async {
   //! SETUP !//
 
@@ -55,10 +56,7 @@ Future<void> _worker(
   final streamedOutputSubscriptions = <int, StreamSubscription>{};
 
   // Respond with comms channel for future cmds
-  sendRes(
-    id: 0,
-    data: {'sendPort': receivePort.sendPort},
-  );
+  sendRes(id: 0, data: {'sendPort': receivePort.sendPort});
 
   //! UTIL METHODS !//
 
@@ -70,11 +68,11 @@ Future<void> _worker(
   /// Specified values may be negative.
   void updateRootStatistics({int deltaLength = 0, int deltaSize = 0}) =>
       root.box<ObjectBoxRoot>().put(
-            root.box<ObjectBoxRoot>().get(1)!
-              ..length += deltaLength
-              ..size += deltaSize,
-            mode: PutMode.update,
-          );
+        root.box<ObjectBoxRoot>().get(1)!
+          ..length += deltaLength
+          ..size += deltaSize,
+        mode: PutMode.update,
+      );
 
   /// Delete the specified tiles from the specified store
   ///
@@ -98,8 +96,9 @@ Future<void> _worker(
 
     final stores = root.box<ObjectBoxStore>();
 
-    final modifyStoreQuery =
-        stores.query(ObjectBoxStore_.name.equals('')).build();
+    final modifyStoreQuery = stores
+        .query(ObjectBoxStore_.name.equals(''))
+        .build();
 
     bool hadTilesToUpdate = false;
     final tilesToRemove = <int>[];
@@ -108,54 +107,52 @@ Future<void> _worker(
     final storeDeltaLength = <String, int>{};
     final storeDeltaSize = <String, int>{};
 
-    root.runInTransaction(
-      TxMode.write,
-      () {
-        final queriedStores = storesQuery.property(ObjectBoxStore_.name).find();
-        if (queriedStores.isEmpty) return 0;
+    root.runInTransaction(TxMode.write, () {
+      final queriedStores = storesQuery.property(ObjectBoxStore_.name).find();
+      if (queriedStores.isEmpty) return 0;
 
-        tilesQuery.chunkedMultiTransaction(
-          chunkSize: tilesChunkSize,
-          limitTiles: limitTiles,
-          root: root,
+      tilesQuery.chunkedMultiTransaction(
+        chunkSize: tilesChunkSize,
+        limitTiles: limitTiles,
+        root: root,
 
-          // For each store, remove it from the tile if requested
-          // For each store & if removed, update that store's stats
-          runInTransaction: (tile) {
-            tile.stores.removeWhere((store) {
-              if (!queriedStores.contains(store.name)) return false;
+        // For each store, remove it from the tile if requested
+        // For each store & if removed, update that store's stats
+        runInTransaction: (tile) {
+          tile.stores.removeWhere((store) {
+            if (!queriedStores.contains(store.name)) return false;
 
-              storeDeltaLength[store.name] =
-                  (storeDeltaLength[store.name] ?? 0) - 1;
-              storeDeltaSize[store.name] =
-                  (storeDeltaSize[store.name] ?? 0) - tile.bytes.lengthInBytes;
+            storeDeltaLength[store.name] =
+                (storeDeltaLength[store.name] ?? 0) - 1;
+            storeDeltaSize[store.name] =
+                (storeDeltaSize[store.name] ?? 0) - tile.bytes.lengthInBytes;
 
-              return true;
-            });
+            return true;
+          });
 
-            if (tile.stores.isNotEmpty) {
-              tile.stores.applyToDb(mode: PutMode.update);
-              hadTilesToUpdate = true;
-              return;
-            }
+          if (tile.stores.isNotEmpty) {
+            tile.stores.applyToDb(mode: PutMode.update);
+            hadTilesToUpdate = true;
+            return;
+          }
 
-            rootDeltaSize -= tile.bytes.lengthInBytes;
-            tilesToRemove.add(tile.id);
-          },
-        );
+          rootDeltaSize -= tile.bytes.lengthInBytes;
+          tilesToRemove.add(tile.id);
+        },
+      );
 
-        if (!hadTilesToUpdate && tilesToRemove.isEmpty) return 0;
+      if (!hadTilesToUpdate && tilesToRemove.isEmpty) return 0;
 
-        root.box<ObjectBoxTile>().removeMany(tilesToRemove);
+      root.box<ObjectBoxTile>().removeMany(tilesToRemove);
 
-        updateRootStatistics(
-          deltaLength: -tilesToRemove.length,
-          deltaSize: rootDeltaSize,
-        );
+      updateRootStatistics(
+        deltaLength: -tilesToRemove.length,
+        deltaSize: rootDeltaSize,
+      );
 
-        stores.putMany(
-          storeDeltaSize.entries.map(
-            (entry) {
+      stores.putMany(
+        storeDeltaSize.entries
+            .map((entry) {
               final storeName = entry.key;
               final deltaSize = entry.value;
               final deltaLength = storeDeltaLength[storeName]!;
@@ -164,12 +161,11 @@ Future<void> _worker(
               return modifyStoreQuery.findUnique()!
                 ..size += deltaSize
                 ..length += deltaLength;
-            },
-          ).toList(growable: false),
-          mode: PutMode.update,
-        );
-      },
-    );
+            })
+            .toList(growable: false),
+        mode: PutMode.update,
+      );
+    });
 
     return tilesToRemove.length;
   }
@@ -250,11 +246,9 @@ Future<void> _worker(
           data: {'length': root.box<ObjectBoxRoot>().get(1)!.length},
         );
       case _CmdType.listStores:
-        final query = root
-            .box<ObjectBoxStore>()
-            .query()
-            .build()
-            .property(ObjectBoxStore_.name);
+        final query = root.box<ObjectBoxStore>().query().build().property(
+          ObjectBoxStore_.name,
+        );
 
         sendRes(id: cmd.id, data: {'stores': query.find()});
 
@@ -305,9 +299,10 @@ Future<void> _worker(
         sendRes(
           id: cmd.id,
           data: {
-            'maxLength': (query.findUnique() ??
-                    (throw StoreNotExists(storeName: storeName)))
-                .maxLength,
+            'maxLength':
+                (query.findUnique() ??
+                        (throw StoreNotExists(storeName: storeName)))
+                    .maxLength,
           },
         );
 
@@ -318,19 +313,18 @@ Future<void> _worker(
 
         final stores = root.box<ObjectBoxStore>();
 
-        final query =
-            stores.query(ObjectBoxStore_.name.equals(storeName)).build();
+        final query = stores
+            .query(ObjectBoxStore_.name.equals(storeName))
+            .build();
 
-        root.runInTransaction(
-          TxMode.write,
-          () {
-            final store = query.findUnique() ??
-                (throw StoreNotExists(storeName: storeName));
-            query.close();
+        root.runInTransaction(TxMode.write, () {
+          final store =
+              query.findUnique() ??
+              (throw StoreNotExists(storeName: storeName));
+          query.close();
 
-            stores.put(store..maxLength = newMaxLength, mode: PutMode.update);
-          },
-        );
+          stores.put(store..maxLength = newMaxLength, mode: PutMode.update);
+        });
 
         sendRes(id: cmd.id);
       case _CmdType.createStore:
@@ -339,17 +333,17 @@ Future<void> _worker(
 
         try {
           root.box<ObjectBoxStore>().put(
-                ObjectBoxStore(
-                  name: storeName,
-                  maxLength: maxLength,
-                  length: 0,
-                  size: 0,
-                  hits: 0,
-                  misses: 0,
-                  metadataJson: '{}',
-                ),
-                mode: PutMode.insert,
-              );
+            ObjectBoxStore(
+              name: storeName,
+              maxLength: maxLength,
+              length: 0,
+              size: 0,
+              hits: 0,
+              misses: 0,
+              metadataJson: '{}',
+            ),
+            mode: PutMode.insert,
+          );
         } on UniqueViolationException {
           sendRes(id: cmd.id);
           break;
@@ -362,18 +356,20 @@ Future<void> _worker(
         final tiles = root.box<ObjectBoxTile>();
         final stores = root.box<ObjectBoxStore>();
 
-        final storeQuery =
-            stores.query(ObjectBoxStore_.name.equals(storeName)).build();
+        final storeQuery = stores
+            .query(ObjectBoxStore_.name.equals(storeName))
+            .build();
 
-        final store = storeQuery.findUnique() ??
+        final store =
+            storeQuery.findUnique() ??
             (throw StoreNotExists(storeName: storeName));
 
-        final tilesQuery = (tiles.query()
-              ..linkMany(
-                ObjectBoxTile_.stores,
-                ObjectBoxStore_.name.equals(storeName),
-              ))
-            .build();
+        final tilesQuery =
+            (tiles.query()..linkMany(
+                  ObjectBoxTile_.stores,
+                  ObjectBoxStore_.name.equals(storeName),
+                ))
+                .build();
 
         deleteTiles(storesQuery: storeQuery, tilesQuery: tilesQuery);
 
@@ -396,19 +392,18 @@ Future<void> _worker(
 
         final stores = root.box<ObjectBoxStore>();
 
-        final query =
-            stores.query(ObjectBoxStore_.name.equals(currentStoreName)).build();
+        final query = stores
+            .query(ObjectBoxStore_.name.equals(currentStoreName))
+            .build();
 
-        root.runInTransaction(
-          TxMode.write,
-          () {
-            final store = query.findUnique() ??
-                (throw StoreNotExists(storeName: currentStoreName));
-            query.close();
+        root.runInTransaction(TxMode.write, () {
+          final store =
+              query.findUnique() ??
+              (throw StoreNotExists(storeName: currentStoreName));
+          query.close();
 
-            stores.put(store..name = newStoreName, mode: PutMode.update);
-          },
-        );
+          stores.put(store..name = newStoreName, mode: PutMode.update);
+        });
 
         sendRes(id: cmd.id);
       case _CmdType.deleteStore:
@@ -418,12 +413,12 @@ Future<void> _worker(
             .box<ObjectBoxStore>()
             .query(ObjectBoxStore_.name.equals(storeName))
             .build();
-        final tilesQuery = (root.box<ObjectBoxTile>().query()
-              ..linkMany(
-                ObjectBoxTile_.stores,
-                ObjectBoxStore_.name.equals(storeName),
-              ))
-            .build();
+        final tilesQuery =
+            (root.box<ObjectBoxTile>().query()..linkMany(
+                  ObjectBoxTile_.stores,
+                  ObjectBoxStore_.name.equals(storeName),
+                ))
+                .build();
 
         deleteTiles(storesQuery: storesQuery, tilesQuery: tilesQuery);
 
@@ -435,10 +430,9 @@ Future<void> _worker(
         tilesQuery.close();
       case _CmdType.tileExists:
         final url = cmd.args['url']! as String;
-        final storeNames = cmd.args['storeNames']! as ({
-          bool includeOrExclude,
-          List<String> storeNames,
-        });
+        final storeNames =
+            cmd.args['storeNames']!
+                as ({bool includeOrExclude, List<String> storeNames});
 
         final query =
             (root.box<ObjectBoxTile>().query(ObjectBoxTile_.url.equals(url))
@@ -455,13 +449,14 @@ Future<void> _worker(
         query.close();
       case _CmdType.readTile:
         final url = cmd.args['url']! as String;
-        final storeNames = cmd.args['storeNames'] as ({
-          bool includeOrExclude,
-          List<String> storeNames,
-        });
+        final storeNames =
+            cmd.args['storeNames']
+                as ({bool includeOrExclude, List<String> storeNames});
 
-        final resolvedStores =
-            _resolveReadableStoresFormat(storeNames, root: root);
+        final resolvedStores = _resolveReadableStoresFormat(
+          storeNames,
+          root: root,
+        );
 
         final query =
             (root.box<ObjectBoxTile>().query(ObjectBoxTile_.url.equals(url))
@@ -484,8 +479,9 @@ Future<void> _worker(
             },
           );
         } else {
-          final listTileStores =
-              tile.stores.map((s) => s.name).toList(growable: false);
+          final listTileStores = tile.stores
+              .map((s) => s.name)
+              .toList(growable: false);
           final intersectedStoreNames = listTileStores
               .where(resolvedStores.contains)
               .toList(growable: false);
@@ -502,15 +498,15 @@ Future<void> _worker(
       case _CmdType.readLatestTile:
         final storeName = cmd.args['storeName']! as String;
 
-        final query = (root
-                .box<ObjectBoxTile>()
-                .query()
-                .order(ObjectBoxTile_.lastModified, flags: Order.descending)
-              ..linkMany(
-                ObjectBoxTile_.stores,
-                ObjectBoxStore_.name.equals(storeName),
-              ))
-            .build();
+        final query =
+            (root.box<ObjectBoxTile>().query().order(
+                  ObjectBoxTile_.lastModified,
+                  flags: Order.descending,
+                )..linkMany(
+                  ObjectBoxTile_.stores,
+                  ObjectBoxStore_.name.equals(storeName),
+                ))
+                .build();
 
         sendRes(id: cmd.id, data: {'tile': query.findFirst()});
 
@@ -543,13 +539,12 @@ Future<void> _worker(
             .query(ObjectBoxTile_.url.equals(url))
             .build();
 
-        final orphansCount =
-            deleteTiles(storesQuery: storesQuery, tilesQuery: tilesQuery);
-
-        sendRes(
-          id: cmd.id,
-          data: {'wasOrphan': orphansCount == 1},
+        final orphansCount = deleteTiles(
+          storesQuery: storesQuery,
+          tilesQuery: tilesQuery,
         );
+
+        sendRes(id: cmd.id, data: {'wasOrphan': orphansCount == 1});
 
         storesQuery.close();
         tilesQuery.close();
@@ -558,38 +553,37 @@ Future<void> _worker(
 
         final storesBox = root.box<ObjectBoxStore>();
 
-        final query =
-            storesBox.query(ObjectBoxStore_.name.oneOf(storeNames)).build();
+        final query = storesBox
+            .query(ObjectBoxStore_.name.oneOf(storeNames))
+            .build();
 
-        root.runInTransaction(
-          TxMode.write,
-          () {
-            final stores = query.find();
+        root.runInTransaction(TxMode.write, () {
+          final stores = query.find();
 
-            if (stores.length != storeNames.length) {
-              return StoreNotExists(
-                storeName: storeNames
-                    .toSet()
-                    .difference(stores.map((s) => s.name).toSet())
-                    .join('; '),
-              );
-            }
+          if (stores.length != storeNames.length) {
+            return StoreNotExists(
+              storeName: storeNames
+                  .toSet()
+                  .difference(stores.map((s) => s.name).toSet())
+                  .join('; '),
+            );
+          }
 
-            for (final store in stores) {
-              storesBox.put(store..hits += 1);
-            }
-          },
-        );
+          for (final store in stores) {
+            storesBox.put(store..hits += 1);
+          }
+        });
 
         sendRes(id: cmd.id);
       case _CmdType.incrementStoreMisses:
-        final storeNames = cmd.args['storeNames'] as ({
-          bool includeOrExclude,
-          List<String> storeNames,
-        });
+        final storeNames =
+            cmd.args['storeNames']
+                as ({bool includeOrExclude, List<String> storeNames});
 
-        final resolvedStoreNames =
-            _resolveReadableStoresFormat(storeNames, root: root);
+        final resolvedStoreNames = _resolveReadableStoresFormat(
+          storeNames,
+          root: root,
+        );
 
         final storesBox = root.box<ObjectBoxStore>();
 
@@ -597,29 +591,25 @@ Future<void> _worker(
             .query(ObjectBoxStore_.name.oneOf(resolvedStoreNames))
             .build();
 
-        root.runInTransaction(
-          TxMode.write,
-          () {
-            final stores = query.find();
-            for (final store in stores) {
-              storesBox.put(store..misses += 1);
-            }
-          },
-        );
+        root.runInTransaction(TxMode.write, () {
+          final stores = query.find();
+          for (final store in stores) {
+            storesBox.put(store..misses += 1);
+          }
+        });
 
         sendRes(id: cmd.id);
       case _CmdType.removeOldestTilesAboveLimit:
         final storeNames = cmd.args['storeNames']! as List<String>;
 
-        final tilesQuery = (root
-                .box<ObjectBoxTile>()
-                .query()
-                .order(ObjectBoxTile_.lastModified)
-              ..linkMany(
-                ObjectBoxTile_.stores,
-                ObjectBoxStore_.name.equals(''),
-              ))
-            .build();
+        final tilesQuery =
+            (root.box<ObjectBoxTile>().query().order(
+                  ObjectBoxTile_.lastModified,
+                )..linkMany(
+                  ObjectBoxTile_.stores,
+                  ObjectBoxStore_.name.equals(''),
+                ))
+                .build();
 
         final storeQuery = root
             .box<ObjectBoxStore>()
@@ -630,24 +620,22 @@ Future<void> _worker(
             )
             .build();
 
-        final orphansCounts = storeNames.map(
-          (storeName) {
-            tilesQuery.param(ObjectBoxStore_.name).value = storeName;
-            storeQuery.param(ObjectBoxStore_.name).value = storeName;
+        final orphansCounts = storeNames.map((storeName) {
+          tilesQuery.param(ObjectBoxStore_.name).value = storeName;
+          storeQuery.param(ObjectBoxStore_.name).value = storeName;
 
-            final store = storeQuery.findUnique();
-            if (store == null) return 0;
+          final store = storeQuery.findUnique();
+          if (store == null) return 0;
 
-            final numToRemove = store.length - store.maxLength!;
-            if (numToRemove <= 0) return 0;
+          final numToRemove = store.length - store.maxLength!;
+          if (numToRemove <= 0) return 0;
 
-            return deleteTiles(
-              storesQuery: storeQuery,
-              tilesQuery: tilesQuery,
-              limitTiles: numToRemove,
-            );
-          },
-        );
+          return deleteTiles(
+            storesQuery: storeQuery,
+            tilesQuery: tilesQuery,
+            limitTiles: numToRemove,
+          );
+        });
 
         sendRes(
           id: cmd.id,
@@ -664,22 +652,23 @@ Future<void> _worker(
             .box<ObjectBoxStore>()
             .query(ObjectBoxStore_.name.equals(storeName))
             .build();
-        final tilesQuery = (root.box<ObjectBoxTile>().query(
-                  ObjectBoxTile_.lastModified
-                      .lessThan(expiry.millisecondsSinceEpoch),
+        final tilesQuery =
+            (root.box<ObjectBoxTile>().query(
+                  ObjectBoxTile_.lastModified.lessThan(
+                    expiry.millisecondsSinceEpoch,
+                  ),
                 )..linkMany(
-                ObjectBoxTile_.stores,
-                ObjectBoxStore_.name.equals(storeName),
-              ))
-            .build();
+                  ObjectBoxTile_.stores,
+                  ObjectBoxStore_.name.equals(storeName),
+                ))
+                .build();
 
-        final orphansCount =
-            deleteTiles(storesQuery: storesQuery, tilesQuery: tilesQuery);
-
-        sendRes(
-          id: cmd.id,
-          data: {'orphansCount': orphansCount},
+        final orphansCount = deleteTiles(
+          storesQuery: storesQuery,
+          tilesQuery: tilesQuery,
         );
+
+        sendRes(id: cmd.id, data: {'orphansCount': orphansCount});
 
         storesQuery.close();
         tilesQuery.close();
@@ -709,26 +698,25 @@ Future<void> _worker(
 
         final stores = root.box<ObjectBoxStore>();
 
-        final query =
-            stores.query(ObjectBoxStore_.name.equals(storeName)).build();
+        final query = stores
+            .query(ObjectBoxStore_.name.equals(storeName))
+            .build();
 
-        root.runInTransaction(
-          TxMode.write,
-          () {
-            final store = query.findUnique() ??
-                (throw StoreNotExists(storeName: storeName));
-            query.close();
+        root.runInTransaction(TxMode.write, () {
+          final store =
+              query.findUnique() ??
+              (throw StoreNotExists(storeName: storeName));
+          query.close();
 
-            stores.put(
-              store
-                ..metadataJson = jsonEncode(
-                  (jsonDecode(store.metadataJson) as Map<String, dynamic>)
-                    ..addAll(kvs),
-                ),
-              mode: PutMode.update,
-            );
-          },
-        );
+          stores.put(
+            store
+              ..metadataJson = jsonEncode(
+                (jsonDecode(store.metadataJson) as Map<String, dynamic>)
+                  ..addAll(kvs),
+              ),
+            mode: PutMode.update,
+          );
+        });
 
         sendRes(id: cmd.id);
       case _CmdType.removeMetadata:
@@ -737,31 +725,30 @@ Future<void> _worker(
 
         final stores = root.box<ObjectBoxStore>();
 
-        final query =
-            stores.query(ObjectBoxStore_.name.equals(storeName)).build();
+        final query = stores
+            .query(ObjectBoxStore_.name.equals(storeName))
+            .build();
 
         sendRes(
           id: cmd.id,
           data: {
-            'removedValue': root.runInTransaction(
-              TxMode.write,
-              () {
-                final store = query.findUnique() ??
-                    (throw StoreNotExists(storeName: storeName));
-                query.close();
+            'removedValue': root.runInTransaction(TxMode.write, () {
+              final store =
+                  query.findUnique() ??
+                  (throw StoreNotExists(storeName: storeName));
+              query.close();
 
-                final metadata =
-                    jsonDecode(store.metadataJson) as Map<String, dynamic>;
-                final removedVal = metadata.remove(key) as String?;
+              final metadata =
+                  jsonDecode(store.metadataJson) as Map<String, dynamic>;
+              final removedVal = metadata.remove(key) as String?;
 
-                stores.put(
-                  store..metadataJson = jsonEncode(metadata),
-                  mode: PutMode.update,
-                );
+              stores.put(
+                store..metadataJson = jsonEncode(metadata),
+                mode: PutMode.update,
+              );
 
-                return removedVal;
-              },
-            ),
+              return removedVal;
+            }),
           },
         );
       case _CmdType.resetMetadata:
@@ -769,22 +756,18 @@ Future<void> _worker(
 
         final stores = root.box<ObjectBoxStore>();
 
-        final query =
-            stores.query(ObjectBoxStore_.name.equals(storeName)).build();
+        final query = stores
+            .query(ObjectBoxStore_.name.equals(storeName))
+            .build();
 
-        root.runInTransaction(
-          TxMode.write,
-          () {
-            final store = query.findUnique() ??
-                (throw StoreNotExists(storeName: storeName));
-            query.close();
+        root.runInTransaction(TxMode.write, () {
+          final store =
+              query.findUnique() ??
+              (throw StoreNotExists(storeName: storeName));
+          query.close();
 
-            stores.put(
-              store..metadataJson = '{}',
-              mode: PutMode.update,
-            );
-          },
-        );
+          stores.put(store..metadataJson = '{}', mode: PutMode.update);
+        });
 
         sendRes(id: cmd.id);
       case _CmdType.listRecoverableRegions:
@@ -801,18 +784,14 @@ Future<void> _worker(
       case _CmdType.getRecoverableRegion:
         final id = cmd.args['id']! as int;
 
-        sendRes(
-          id: cmd.id,
-          data: {
-            'recoverableRegion': (root
-                    .box<ObjectBoxRecovery>()
-                    .query(ObjectBoxRecovery_.refId.equals(id))
-                    .build()
-                  ..close())
-                .findUnique()
-                ?.toRegion(),
-          },
-        );
+        final query = root
+            .box<ObjectBoxRecovery>()
+            .query(ObjectBoxRecovery_.refId.equals(id))
+            .build();
+        final region = query.findUnique()?.toRegion();
+        query.close();
+
+        sendRes(id: cmd.id, data: {'recoverableRegion': region});
       case _CmdType.cancelRecovery:
         final id = cmd.args['id']! as int;
 
@@ -823,25 +802,22 @@ Future<void> _worker(
           root.box<ObjectBoxRecoveryRegion>().remove(region.id);
         }
 
-        root.runInTransaction(
-          TxMode.write,
-          () {
-            final detailsQuery = root
-                .box<ObjectBoxRecovery>()
-                .query(ObjectBoxRecovery_.refId.equals(id))
-                .build();
+        root.runInTransaction(TxMode.write, () {
+          final detailsQuery = root
+              .box<ObjectBoxRecovery>()
+              .query(ObjectBoxRecovery_.refId.equals(id))
+              .build();
 
-            recursiveDeleteRecoveryRegions(
-              detailsQuery.findUnique()!.region.target!,
-            );
+          recursiveDeleteRecoveryRegions(
+            detailsQuery.findUnique()!.region.target!,
+          );
 
-            detailsQuery.remove();
+          detailsQuery.remove();
 
-            sendRes(id: cmd.id);
+          sendRes(id: cmd.id);
 
-            detailsQuery.close();
-          },
-        );
+          detailsQuery.close();
+        });
       case _CmdType.watchRecovery:
         final triggerImmediately = cmd.args['triggerImmediately']! as bool;
 
@@ -881,8 +857,9 @@ Future<void> _worker(
         final storeNames = cmd.args['storeNames']! as List<String>;
         final outputPath = cmd.args['outputPath']! as String;
 
-        final workingDir =
-            Directory(path.join(input.rootDirectory, 'export_working_dir'));
+        final workingDir = Directory(
+          path.join(input.rootDirectory, 'export_working_dir'),
+        );
 
         if (workingDir.existsSync()) workingDir.deleteSync(recursive: true);
         workingDir.createSync(recursive: true);
@@ -905,12 +882,12 @@ Future<void> _worker(
               .box<ObjectBoxStore>()
               .query(ObjectBoxStore_.name.oneOf(storeNames))
               .build();
-          final tilesQuery = (root.box<ObjectBoxTile>().query()
-                ..linkMany(
-                  ObjectBoxTile_.stores,
-                  ObjectBoxStore_.name.oneOf(storeNames),
-                ))
-              .build();
+          final tilesQuery =
+              (root.box<ObjectBoxTile>().query()..linkMany(
+                    ObjectBoxTile_.stores,
+                    ObjectBoxStore_.name.oneOf(storeNames),
+                  ))
+                  .build();
 
           // Copy all stores to external root
           // Then, to make sure relations work 100%, we go through the stores
@@ -927,27 +904,26 @@ Future<void> _worker(
           }
           final storesObjectsForRelations =
               Map<String, ObjectBoxStore>.fromEntries(
-            (exportingRoot.box<ObjectBoxStore>()
-                  ..putMany(
-                    storesQuery
-                        .find()
-                        .map(
-                          (store) => ObjectBoxStore(
-                            name: store.name,
-                            maxLength: store.maxLength,
-                            length: store.length,
-                            size: store.size,
-                            hits: store.hits,
-                            misses: store.misses,
-                            metadataJson: store.metadataJson,
-                          ),
-                        )
-                        .toList(growable: false),
-                    mode: PutMode.insert,
-                  ))
-                .getAll()
-                .map((s) => MapEntry(s.name, s)),
-          );
+                (exportingRoot.box<ObjectBoxStore>()..putMany(
+                      storesQuery
+                          .find()
+                          .map(
+                            (store) => ObjectBoxStore(
+                              name: store.name,
+                              maxLength: store.maxLength,
+                              length: store.length,
+                              size: store.size,
+                              hits: store.hits,
+                              misses: store.misses,
+                              metadataJson: store.metadataJson,
+                            ),
+                          )
+                          .toList(growable: false),
+                      mode: PutMode.insert,
+                    ))
+                    .getAll()
+                    .map((s) => MapEntry(s.name, s)),
+              );
 
           // Copy all tiles to external root
           int numExportedTiles = 0;
@@ -956,17 +932,18 @@ Future<void> _worker(
             root: root,
             runInTransaction: (tile) {
               exportingRoot.box<ObjectBoxTile>().put(
-                    ObjectBoxTile(
-                      url: tile.url,
-                      bytes: tile.bytes,
-                      lastModified: tile.lastModified,
-                    )..stores.addAll(
-                        tile.stores
-                            .map((s) => storesObjectsForRelations[s.name])
-                            .nonNulls,
-                      ),
-                    mode: PutMode.insert,
-                  );
+                ObjectBoxTile(
+                    url: tile.url,
+                    bytes: tile.bytes,
+                    lastModified: tile.lastModified,
+                  )
+                  ..stores.addAll(
+                    tile.stores
+                        .map((s) => storesObjectsForRelations[s.name])
+                        .nonNulls,
+                  ),
+                mode: PutMode.insert,
+              );
               numExportedTiles++;
             },
           );
@@ -997,10 +974,7 @@ Future<void> _worker(
             workingDir.deleteSync(recursive: true);
           }
 
-          sendRes(
-            id: cmd.id,
-            data: {'numExportedTiles': numExportedTiles},
-          );
+          sendRes(id: cmd.id, data: {'numExportedTiles': numExportedTiles});
 
           // We don't care what type, we always need to clean up and rethrow
         } catch (e) {
@@ -1015,13 +989,15 @@ Future<void> _worker(
         final strategy = cmd.args['strategy'] as ImportConflictStrategy;
         final storesToImport = cmd.args['stores'] as List<String>?;
 
-        final workingDir =
-            Directory(path.join(input.rootDirectory, 'import_working_dir'));
+        final workingDir = Directory(
+          path.join(input.rootDirectory, 'import_working_dir'),
+        );
         if (workingDir.existsSync()) workingDir.deleteSync(recursive: true);
         workingDir.createSync(recursive: true);
 
-        final importFile = File(importPath)
-            .copySync(path.join(workingDir.absolute.path, 'data.mdb'));
+        final importFile = File(
+          importPath,
+        ).copySync(path.join(workingDir.absolute.path, 'data.mdb'));
 
         try {
           verifyImportableArchive(importFile);
@@ -1060,12 +1036,13 @@ Future<void> _worker(
         final StoresToStates storesToStates = {};
 
         final compiledImportStores = switch (strategy) {
-          ImportConflictStrategy.skip => importingStoresQuery
-              .find()
-              .where(
-                (importingStore) {
+          ImportConflictStrategy.skip =>
+            importingStoresQuery
+                .find()
+                .where((importingStore) {
                   final name = importingStore.name;
-                  final hasConflict = (specificStoresQuery
+                  final hasConflict =
+                      (specificStoresQuery
                             ..param(ObjectBoxStore_.name).value = name)
                           .count() ==
                       1;
@@ -1077,111 +1054,109 @@ Future<void> _worker(
                   if (hasConflict) return false;
 
                   root.box<ObjectBoxStore>().put(
-                        ObjectBoxStore(
-                          name: name,
-                          maxLength: importingStore.maxLength,
-                          length: importingStore.length,
-                          size: importingStore.size,
-                          hits: 0,
-                          misses: 0,
-                          metadataJson: importingStore.metadataJson,
-                        ),
-                        mode: PutMode.insert,
-                      );
+                    ObjectBoxStore(
+                      name: name,
+                      maxLength: importingStore.maxLength,
+                      length: importingStore.length,
+                      size: importingStore.size,
+                      hits: 0,
+                      misses: 0,
+                      metadataJson: importingStore.metadataJson,
+                    ),
+                    mode: PutMode.insert,
+                  );
                   return true;
-                },
-              )
-              .map((s) => s.name)
-              .toList(),
-          ImportConflictStrategy.rename =>
+                })
+                .map((s) => s.name)
+                .toList(),
+          ImportConflictStrategy.rename => importingStoresQuery.find().map((
+            importingStore,
+          ) {
+            final name = importingStore.name;
+
+            if ((specificStoresQuery..param(ObjectBoxStore_.name).value = name)
+                    .count() ==
+                0) {
+              storesToStates[name] = (name: name, hadConflict: false);
+              root.box<ObjectBoxStore>().put(
+                ObjectBoxStore(
+                  name: name,
+                  maxLength: importingStore.maxLength,
+                  length: importingStore.length,
+                  size: importingStore.size,
+                  hits: 0,
+                  misses: 0,
+                  metadataJson: importingStore.metadataJson,
+                ),
+                mode: PutMode.insert,
+              );
+              return name;
+            } else {
+              final newName = '$name [Imported ${DateTime.now()}]';
+              storesToStates[name] = (name: newName, hadConflict: true);
+              final newStore = importingStore..name = newName;
+              importingRoot.box<ObjectBoxStore>().put(
+                newStore,
+                mode: PutMode.update,
+              );
+              root.box<ObjectBoxStore>().put(
+                ObjectBoxStore(
+                  name: newName,
+                  maxLength: importingStore.maxLength,
+                  length: importingStore.length,
+                  size: importingStore.size,
+                  hits: 0,
+                  misses: 0,
+                  metadataJson: importingStore.metadataJson,
+                ),
+                mode: PutMode.insert,
+              );
+              return newName;
+            }
+          }).toList(),
+          ImportConflictStrategy.replace || ImportConflictStrategy.merge =>
             importingStoresQuery.find().map((importingStore) {
               final name = importingStore.name;
 
-              if ((specificStoresQuery
+              final existingStore =
+                  (specificStoresQuery
                         ..param(ObjectBoxStore_.name).value = name)
-                      .count() ==
-                  0) {
+                      .findUnique();
+              if (existingStore == null) {
                 storesToStates[name] = (name: name, hadConflict: false);
                 root.box<ObjectBoxStore>().put(
-                      ObjectBoxStore(
-                        name: name,
-                        maxLength: importingStore.maxLength,
-                        length: importingStore.length,
-                        size: importingStore.size,
-                        hits: 0,
-                        misses: 0,
-                        metadataJson: importingStore.metadataJson,
-                      ),
-                      mode: PutMode.insert,
-                    );
-                return name;
+                  ObjectBoxStore(
+                    name: name,
+                    maxLength: importingStore.maxLength,
+                    length: 0, // Will be set when writing tiles
+                    size: 0, // Will be set when writing tiles
+                    hits: 0,
+                    misses: 0,
+                    metadataJson: importingStore.metadataJson,
+                  ),
+                  mode: PutMode.insert,
+                );
               } else {
-                final newName = '$name [Imported ${DateTime.now()}]';
-                storesToStates[name] = (name: newName, hadConflict: true);
-                final newStore = importingStore..name = newName;
-                importingRoot
-                    .box<ObjectBoxStore>()
-                    .put(newStore, mode: PutMode.update);
-                root.box<ObjectBoxStore>().put(
-                      ObjectBoxStore(
-                        name: newName,
-                        maxLength: importingStore.maxLength,
-                        length: importingStore.length,
-                        size: importingStore.size,
-                        hits: 0,
-                        misses: 0,
-                        metadataJson: importingStore.metadataJson,
-                      ),
-                      mode: PutMode.insert,
-                    );
-                return newName;
-              }
-            }).toList(),
-          ImportConflictStrategy.replace ||
-          ImportConflictStrategy.merge =>
-            importingStoresQuery.find().map(
-              (importingStore) {
-                final name = importingStore.name;
-
-                final existingStore = (specificStoresQuery
-                      ..param(ObjectBoxStore_.name).value = name)
-                    .findUnique();
-                if (existingStore == null) {
-                  storesToStates[name] = (name: name, hadConflict: false);
+                storesToStates[name] = (name: name, hadConflict: true);
+                if (strategy == ImportConflictStrategy.merge) {
                   root.box<ObjectBoxStore>().put(
-                        ObjectBoxStore(
-                          name: name,
-                          maxLength: importingStore.maxLength,
-                          length: 0, // Will be set when writing tiles
-                          size: 0, // Will be set when writing tiles
-                          hits: 0,
-                          misses: 0,
-                          metadataJson: importingStore.metadataJson,
-                        ),
-                        mode: PutMode.insert,
-                      );
-                } else {
-                  storesToStates[name] = (name: name, hadConflict: true);
-                  if (strategy == ImportConflictStrategy.merge) {
-                    root.box<ObjectBoxStore>().put(
-                          existingStore
-                            ..maxLength = importingStore.maxLength
-                            ..metadataJson = jsonEncode(
-                              (jsonDecode(existingStore.metadataJson)
-                                  as Map<String, dynamic>)
-                                ..addAll(
-                                  jsonDecode(importingStore.metadataJson)
-                                      as Map<String, dynamic>,
-                                ),
-                            ),
-                          mode: PutMode.update,
-                        );
-                  }
+                    existingStore
+                      ..maxLength = importingStore.maxLength
+                      ..metadataJson = jsonEncode(
+                        (jsonDecode(existingStore.metadataJson)
+                              as Map<String, dynamic>)
+                          ..addAll(
+                            jsonDecode(importingStore.metadataJson)
+                                as Map<String, dynamic>,
+                          ),
+                      ),
+                    mode: PutMode.update,
+                  );
                 }
+              }
 
-                return name;
-              },
-            ).toList(),
+              return name;
+            }).toList(),
         };
 
         sendRes(
@@ -1204,12 +1179,12 @@ Future<void> _worker(
         // It is important never to 'copy' from the import root to the
         // in-use root
 
-        final importingTilesQuery = (importingRoot.box<ObjectBoxTile>().query()
-              ..linkMany(
-                ObjectBoxTile_.stores,
-                ObjectBoxStore_.name.oneOf(compiledImportStores),
-              ))
-            .build();
+        final importingTilesQuery =
+            (importingRoot.box<ObjectBoxTile>().query()..linkMany(
+                  ObjectBoxTile_.stores,
+                  ObjectBoxStore_.name.oneOf(compiledImportStores),
+                ))
+                .build();
 
         final existingStoresQuery = root
             .box<ObjectBoxStore>()
@@ -1228,36 +1203,31 @@ Future<void> _worker(
 
         Iterable<ObjectBoxStore> convertToExistingStores(
           Iterable<ObjectBoxStore> importingStores,
-        ) =>
-            importingStores
-                .where((s) => compiledImportStores.contains(s.name))
-                .map(
-              (s) {
-                final e = (existingStoresQuery
-                      ..param(ObjectBoxStore_.name).value = s.name)
-                    .findUnique()!;
-                storeDeltaLength[s.name] = 0;
-                storeDeltaSize[s.name] = 0;
-                return e;
-              },
-            );
+        ) => importingStores
+            .where((s) => compiledImportStores.contains(s.name))
+            .map((s) {
+              final e =
+                  (existingStoresQuery
+                        ..param(ObjectBoxStore_.name).value = s.name)
+                      .findUnique()!;
+              storeDeltaLength[s.name] = 0;
+              storeDeltaSize[s.name] = 0;
+              return e;
+            });
 
         if (strategy == ImportConflictStrategy.replace) {
           final storesQuery = root
               .box<ObjectBoxStore>()
               .query(ObjectBoxStore_.name.oneOf(compiledImportStores))
               .build();
-          final tilesQuery = (root.box<ObjectBoxTile>().query()
-                ..linkMany(
-                  ObjectBoxTile_.stores,
-                  ObjectBoxStore_.name.oneOf(compiledImportStores),
-                ))
-              .build();
+          final tilesQuery =
+              (root.box<ObjectBoxTile>().query()..linkMany(
+                    ObjectBoxTile_.stores,
+                    ObjectBoxStore_.name.oneOf(compiledImportStores),
+                  ))
+                  .build();
 
-          deleteTiles(
-            storesQuery: storesQuery,
-            tilesQuery: tilesQuery,
-          );
+          deleteTiles(storesQuery: storesQuery, tilesQuery: tilesQuery);
 
           final importingStoresQuery = importingRoot
               .box<ObjectBoxStore>()
@@ -1269,21 +1239,21 @@ Future<void> _worker(
           storesQuery.remove();
 
           root.box<ObjectBoxStore>().putMany(
-                List.generate(
-                  importingStores.length,
-                  (i) => ObjectBoxStore(
-                    name: importingStores[i].name,
-                    maxLength: importingStores[i].maxLength,
-                    length: importingStores[i].length,
-                    size: importingStores[i].size,
-                    hits: importingStores[i].hits,
-                    misses: importingStores[i].misses,
-                    metadataJson: importingStores[i].metadataJson,
-                  ),
-                  growable: false,
-                ),
-                mode: PutMode.insert,
-              );
+            List.generate(
+              importingStores.length,
+              (i) => ObjectBoxStore(
+                name: importingStores[i].name,
+                maxLength: importingStores[i].maxLength,
+                length: importingStores[i].length,
+                size: importingStores[i].size,
+                hits: importingStores[i].hits,
+                misses: importingStores[i].misses,
+                metadataJson: importingStores[i].metadataJson,
+              ),
+              growable: false,
+            ),
+            mode: PutMode.insert,
+          );
 
           storesQuery.close();
           tilesQuery.close();
@@ -1297,19 +1267,19 @@ Future<void> _worker(
           runInTransaction: (tile) {
             final convertedRelatedStores = convertToExistingStores(tile.stores);
 
-            final existingTile = (existingTilesQuery
-                  ..param(ObjectBoxTile_.url).value = tile.url)
-                .findUnique();
+            final existingTile =
+                (existingTilesQuery..param(ObjectBoxTile_.url).value = tile.url)
+                    .findUnique();
 
             if (existingTile == null) {
               root.box<ObjectBoxTile>().put(
-                    ObjectBoxTile(
-                      url: tile.url,
-                      bytes: tile.bytes,
-                      lastModified: tile.lastModified,
-                    )..stores.addAll(convertedRelatedStores),
-                    mode: PutMode.insert,
-                  );
+                ObjectBoxTile(
+                  url: tile.url,
+                  bytes: tile.bytes,
+                  lastModified: tile.lastModified,
+                )..stores.addAll(convertedRelatedStores),
+                mode: PutMode.insert,
+              );
 
               // No need to modify store stats, because if tile didn't already
               // exist, then was not present in an existing store that needs
@@ -1325,7 +1295,7 @@ Future<void> _worker(
                       (storeDeltaLength[convertedRelatedStore.name] ?? 0) + 1;
                   storeDeltaSize[convertedRelatedStore.name] =
                       (storeDeltaSize[convertedRelatedStore.name] ?? 0) +
-                          tile.bytes.lengthInBytes;
+                      tile.bytes.lengthInBytes;
                 }
               }
 
@@ -1338,7 +1308,7 @@ Future<void> _worker(
 
             final existingTileIsNewer =
                 existingTile.lastModified.isAfter(tile.lastModified) ||
-                    existingTile.lastModified == tile.lastModified;
+                existingTile.lastModified == tile.lastModified;
 
             final relations = {
               ...existingTile.stores,
@@ -1346,18 +1316,17 @@ Future<void> _worker(
             };
 
             root.box<ObjectBoxTile>().put(
-                  ObjectBoxTile(
-                    url: tile.url,
-                    bytes:
-                        existingTileIsNewer ? existingTile.bytes : tile.bytes,
-                    lastModified: existingTileIsNewer
-                        ? existingTile.lastModified
-                        : tile.lastModified,
-                  )
-                    ..stores.addAll(relations)
-                    ..id = existingTile.id,
-                  mode: PutMode.update,
-                );
+              ObjectBoxTile(
+                  url: tile.url,
+                  bytes: existingTileIsNewer ? existingTile.bytes : tile.bytes,
+                  lastModified: existingTileIsNewer
+                      ? existingTile.lastModified
+                      : tile.lastModified,
+                )
+                ..stores.addAll(relations)
+                ..id = existingTile.id,
+              mode: PutMode.update,
+            );
 
             if (strategy == ImportConflictStrategy.merge) {
               for (final newConvertedRelatedStore in convertedRelatedStores) {
@@ -1371,9 +1340,9 @@ Future<void> _worker(
                     (storeDeltaLength[newConvertedRelatedStore.name] ?? 0) + 1;
                 storeDeltaSize[newConvertedRelatedStore.name] =
                     (storeDeltaSize[newConvertedRelatedStore.name] ?? 0) +
-                        (existingTileIsNewer ? existingTile : tile)
-                            .bytes
-                            .lengthInBytes;
+                    (existingTileIsNewer ? existingTile : tile)
+                        .bytes
+                        .lengthInBytes;
               }
             }
 
@@ -1382,8 +1351,8 @@ Future<void> _worker(
             for (final existingTileStore in existingTile.stores) {
               storeDeltaSize[existingTileStore.name] =
                   (storeDeltaSize[existingTileStore.name] ?? 0) -
-                      existingTile.bytes.lengthInBytes +
-                      tile.bytes.lengthInBytes;
+                  existingTile.bytes.lengthInBytes +
+                  tile.bytes.lengthInBytes;
             }
 
             rootDeltaSize +=
@@ -1394,21 +1363,21 @@ Future<void> _worker(
         );
 
         root.box<ObjectBoxStore>().putMany(
-              storeDeltaSize.entries.map(
-                (entry) {
-                  final storeName = entry.key;
-                  final deltaSize = entry.value;
-                  final deltaLength = storeDeltaLength[storeName] ?? 0;
+          storeDeltaSize.entries
+              .map((entry) {
+                final storeName = entry.key;
+                final deltaSize = entry.value;
+                final deltaLength = storeDeltaLength[storeName] ?? 0;
 
-                  specificStoresQuery.param(ObjectBoxStore_.name).value =
-                      storeName;
-                  return specificStoresQuery.findUnique()!
-                    ..size += deltaSize
-                    ..length += deltaLength;
-                },
-              ).toList(growable: false),
-              mode: PutMode.update,
-            );
+                specificStoresQuery.param(ObjectBoxStore_.name).value =
+                    storeName;
+                return specificStoresQuery.findUnique()!
+                  ..size += deltaSize
+                  ..length += deltaLength;
+              })
+              .toList(growable: false),
+          mode: PutMode.update,
+        );
 
         updateRootStatistics(
           deltaLength: rootDeltaLength,
@@ -1422,10 +1391,7 @@ Future<void> _worker(
 
         sendRes(
           id: cmd.id,
-          data: {
-            'expectStream': true,
-            'complete': numImportedTiles,
-          },
+          data: {'expectStream': true, 'complete': numImportedTiles},
         );
       case _CmdType.listImportableStores:
         final importPath = cmd.args['path']! as String;
@@ -1433,8 +1399,9 @@ Future<void> _worker(
         final importDir = path.join(input.rootDirectory, 'import_tmp');
         final importDirIO = Directory(importDir)..createSync();
 
-        final importFile =
-            File(importPath).copySync(path.join(importDir, 'data.mdb'));
+        final importFile = File(
+          importPath,
+        ).copySync(path.join(importDir, 'data.mdb'));
 
         try {
           verifyImportableArchive(importFile);
@@ -1501,20 +1468,18 @@ extension _ChunkedFind<T> on Query<T> {
     int? limitTiles,
     TxMode transactionMode = TxMode.write,
   }) {
-    for (int offset = 0;; offset += chunkSize) {
-      final exit = root.runInTransaction(
-        transactionMode,
-        () {
-          final chunk = (this
-                ..offset = offset
-                ..limit = (limitTiles == null
-                    ? chunkSize
-                    : min(chunkSize, limitTiles - offset)))
-              .find()
-            ..forEach(runInTransaction);
-          return chunk.length < chunkSize;
-        },
-      );
+    for (int offset = 0; ; offset += chunkSize) {
+      final exit = root.runInTransaction(transactionMode, () {
+        final chunk =
+            (this
+                  ..offset = offset
+                  ..limit = (limitTiles == null
+                      ? chunkSize
+                      : min(chunkSize, limitTiles - offset)))
+                .find()
+              ..forEach(runInTransaction);
+        return chunk.length < chunkSize;
+      });
       if (exit) return;
     }
   }

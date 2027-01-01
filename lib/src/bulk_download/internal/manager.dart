@@ -18,11 +18,12 @@ Future<void> _downloadManager(
     String Function(String) urlTransformer,
     int? recoveryId,
     FMTCBackendInternalThreadSafe backend,
-  }) input,
+  })
+  input,
 ) async {
   // Precalculate how large the tile buffers should be for each thread
-  final threadBufferLength =
-      (input.maxBufferLength / input.parallelThreads).floor();
+  final threadBufferLength = (input.maxBufferLength / input.parallelThreads)
+      .floor();
 
   // Generate appropriate headers for network requests
   final inputHeaders = input.region.options.tileProvider.headers;
@@ -30,11 +31,7 @@ Future<void> _downloadManager(
     ...inputHeaders,
     'User-Agent': inputHeaders['User-Agent'] == null
         ? 'flutter_map (unknown)'
-        : 'flutter_map + FMTC ${inputHeaders['User-Agent']!.replaceRange(
-            0,
-            inputHeaders['User-Agent']!.length.clamp(0, 12),
-            '',
-          )}',
+        : 'flutter_map + FMTC ${inputHeaders['User-Agent']!.replaceRange(0, inputHeaders['User-Agent']!.length.clamp(0, 12), '')}',
   };
 
   // Count number of tiles
@@ -77,23 +74,25 @@ Future<void> _downloadManager(
   // Setup tile generation
   final tileReceivePort = ReceivePort();
   final tileIsolate = await Isolate.spawn(
-    (({SendPort sendPort, DownloadableRegion region}) input) =>
-        input.region.when(
-      rectangle: (region) => TileGenerators.rectangleTiles(
-        (sendPort: input.sendPort, region: region),
-      ),
-      circle: (region) => TileGenerators.circleTiles(
-        (sendPort: input.sendPort, region: region),
-      ),
-      line: (region) => TileGenerators.lineTiles(
-        (sendPort: input.sendPort, region: region),
-      ),
-      customPolygon: (region) => TileGenerators.customPolygonTiles(
-        (sendPort: input.sendPort, region: region),
-      ),
-      multi: (region) => TileGenerators.multiTiles(
-        (sendPort: input.sendPort, region: region),
-      ),
+    (
+      ({SendPort sendPort, DownloadableRegion region}) input,
+    ) => input.region.when(
+      rectangle: (region) => TileGenerators.rectangleTiles((
+        sendPort: input.sendPort,
+        region: region,
+      )),
+      circle: (region) => TileGenerators.circleTiles((
+        sendPort: input.sendPort,
+        region: region,
+      )),
+      line: (region) =>
+          TileGenerators.lineTiles((sendPort: input.sendPort, region: region)),
+      customPolygon: (region) => TileGenerators.customPolygonTiles((
+        sendPort: input.sendPort,
+        region: region,
+      )),
+      multi: (region) =>
+          TileGenerators.multiTiles((sendPort: input.sendPort, region: region)),
     ),
     (sendPort: tileReceivePort.sendPort, region: input.region),
     onExit: tileReceivePort.sendPort,
@@ -167,8 +166,10 @@ Future<void> _downloadManager(
     tpsSmoothingStorage[currentTPSSmoothingIndex % tpsSmoothingStorage.length] =
         tileCompletionTimestamps.length;
     final tps = tpsSmoothingStorage.nonNulls.average;
-    tpsSmoothingStorage.length =
-        (tps * tpsSmoothingFactor).ceil().clamp(1, 1000);
+    tpsSmoothingStorage.length = (tps * tpsSmoothingFactor).ceil().clamp(
+      1,
+      1000,
+    );
     return tps;
   }
 
@@ -177,10 +178,8 @@ Future<void> _downloadManager(
   void sendToRoot(Object? m) => input.sendPort.send(m);
 
   // Setup cancel, pause, and resume handling
-  Iterable<Completer<void>> generateThreadPausedStates() => Iterable.generate(
-        input.parallelThreads,
-        (_) => Completer<void>(),
-      );
+  Iterable<Completer<void>> generateThreadPausedStates() =>
+      Iterable.generate(input.parallelThreads, (_) => Completer<void>());
   final threadPausedStates = generateThreadPausedStates().toList();
   final cancelSignal = Completer<void>();
   var pauseResumeSignal = Completer<void>()..complete();
@@ -192,11 +191,11 @@ Future<void> _downloadManager(
   // Setup progress report fallback
   Timer? fallbackProgressEmitter;
   void emitLastDownloadProgressUpdated() => sendToRoot(
-        lastDownloadProgress = lastDownloadProgress._updateWithoutTile(
-          elapsedDuration: downloadDuration.elapsed,
-          tilesPerSecond: getCurrentTPS(registerNewTPS: false),
-        ),
-      );
+    lastDownloadProgress = lastDownloadProgress._updateWithoutTile(
+      elapsedDuration: downloadDuration.elapsed,
+      tilesPerSecond: getCurrentTPS(registerNewTPS: false),
+    ),
+  );
   void restartFallbackProgressEmitter() {
     if (input.maxReportInterval case final interval?) {
       fallbackProgressEmitter = Timer.periodic(
@@ -208,47 +207,45 @@ Future<void> _downloadManager(
   }
 
   // Listen to the root comms port
-  rootReceivePort.listen(
-    (cmd) async {
-      if (cmd is! _DownloadManagerControlCmd) {
-        throw UnsupportedError('Recieved unknown control cmd: $cmd');
-      }
+  rootReceivePort.listen((cmd) async {
+    if (cmd is! _DownloadManagerControlCmd) {
+      throw UnsupportedError('Recieved unknown control cmd: $cmd');
+    }
 
-      switch (cmd) {
-        case _DownloadManagerControlCmd.cancel:
-          // We might recieve it more than once if the root requests
-          // cancellation whilst we already are cancelling it
-          if (!cancelSignal.isCompleted) cancelSignal.complete();
-        case _DownloadManagerControlCmd.pause:
-          // We are already pausing or paused
-          if (!pauseResumeSignal.isCompleted) return;
+    switch (cmd) {
+      case _DownloadManagerControlCmd.cancel:
+        // We might recieve it more than once if the root requests
+        // cancellation whilst we already are cancelling it
+        if (!cancelSignal.isCompleted) cancelSignal.complete();
+      case _DownloadManagerControlCmd.pause:
+        // We are already pausing or paused
+        if (!pauseResumeSignal.isCompleted) return;
 
-          pauseResumeSignal = Completer<void>();
-          threadPausedStates.setAll(0, generateThreadPausedStates());
-          await Future.wait(threadPausedStates.map((e) => e.future));
+        pauseResumeSignal = Completer<void>();
+        threadPausedStates.setAll(0, generateThreadPausedStates());
+        await Future.wait(threadPausedStates.map((e) => e.future));
 
-          downloadDuration.stop();
-          fallbackProgressEmitter?.cancel();
-          if (shouldEmitDownloadProgress) emitLastDownloadProgressUpdated();
+        downloadDuration.stop();
+        fallbackProgressEmitter?.cancel();
+        if (shouldEmitDownloadProgress) emitLastDownloadProgressUpdated();
 
-          sendToRoot(_DownloadManagerControlCmd.pause);
-        case _DownloadManagerControlCmd.resume:
-          if (shouldEmitDownloadProgress) restartFallbackProgressEmitter();
-          downloadDuration.start();
-          pauseResumeSignal.complete();
-        case _DownloadManagerControlCmd.startEmittingDownloadProgress:
-          shouldEmitDownloadProgress = true;
-          restartFallbackProgressEmitter();
-        case _DownloadManagerControlCmd.stopEmittingDownloadProgress:
-          shouldEmitDownloadProgress = false;
-          fallbackProgressEmitter?.cancel();
-        case _DownloadManagerControlCmd.startEmittingTileEvents:
-          shouldEmitTileEvents = true;
-        case _DownloadManagerControlCmd.stopEmittingTileEvents:
-          shouldEmitTileEvents = false;
-      }
-    },
-  );
+        sendToRoot(_DownloadManagerControlCmd.pause);
+      case _DownloadManagerControlCmd.resume:
+        if (shouldEmitDownloadProgress) restartFallbackProgressEmitter();
+        downloadDuration.start();
+        pauseResumeSignal.complete();
+      case _DownloadManagerControlCmd.startEmittingDownloadProgress:
+        shouldEmitDownloadProgress = true;
+        restartFallbackProgressEmitter();
+      case _DownloadManagerControlCmd.stopEmittingDownloadProgress:
+        shouldEmitDownloadProgress = false;
+        fallbackProgressEmitter?.cancel();
+      case _DownloadManagerControlCmd.startEmittingTileEvents:
+        shouldEmitTileEvents = true;
+      case _DownloadManagerControlCmd.stopEmittingTileEvents:
+        shouldEmitTileEvents = false;
+    }
+  });
 
   // Start recovery system (unless disabled)
   if (input.recoveryId case final recoveryId?) {
@@ -285,178 +282,171 @@ Future<void> _downloadManager(
   // Start download threads & wait for download to complete/cancelled
   downloadDuration.start();
   await Future.wait(
-    List.generate(
-      input.parallelThreads,
-      (threadNo) async {
-        if (cancelSignal.isCompleted) return;
+    List.generate(input.parallelThreads, (threadNo) async {
+      if (cancelSignal.isCompleted) return;
 
-        // Start thread worker isolate & setup two-way communications
-        final downloadThreadReceivePort = ReceivePort();
-        await Isolate.spawn(
-          _singleDownloadThread,
-          (
-            sendPort: downloadThreadReceivePort.sendPort,
-            storeName: input.storeName,
-            options: input.region.options,
-            maxBufferLength: threadBufferLength,
-            skipExistingTiles: input.skipExistingTiles,
-            seaTileBytes: seaTileBytes,
-            urlTransformer: input.urlTransformer,
-            headers: headers,
-            backend: threadBackend,
-          ),
-          onExit: downloadThreadReceivePort.sendPort,
-          debugName: '[FMTC] Bulk Download Thread #$threadNo',
-        );
-        late final SendPort sendPort;
-        final sendPortCompleter = Completer<SendPort>();
+      // Start thread worker isolate & setup two-way communications
+      final downloadThreadReceivePort = ReceivePort();
+      await Isolate.spawn(
+        _singleDownloadThread,
+        (
+          sendPort: downloadThreadReceivePort.sendPort,
+          storeName: input.storeName,
+          options: input.region.options,
+          maxBufferLength: threadBufferLength,
+          skipExistingTiles: input.skipExistingTiles,
+          seaTileBytes: seaTileBytes,
+          urlTransformer: input.urlTransformer,
+          headers: headers,
+          backend: threadBackend,
+        ),
+        onExit: downloadThreadReceivePort.sendPort,
+        debugName: '[FMTC] Bulk Download Thread #$threadNo',
+      );
+      late final SendPort sendPort;
+      final sendPortCompleter = Completer<SendPort>();
 
-        // Prevent completion of this function until the thread is shutdown
-        final threadKilled = Completer<void>();
+      // Prevent completion of this function until the thread is shutdown
+      final threadKilled = Completer<void>();
 
-        // When one thread is complete, or the manual cancel signal is sent,
-        // kill all threads
-        unawaited(
-          cancelSignal.future
-              // Handles case when cancel is emitted before thread is setup
-              .then((_) => sendPortCompleter.future)
-              .then((s) => s.send(null)),
-        );
+      // When one thread is complete, or the manual cancel signal is sent,
+      // kill all threads
+      unawaited(
+        cancelSignal.future
+            // Handles case when cancel is emitted before thread is setup
+            .then((_) => sendPortCompleter.future)
+            .then((s) => s.send(null)),
+      );
 
-        downloadThreadReceivePort.listen(
-          (evt) async {
-            // Thread is sending tile data
-            if (evt is TileEvent) {
-              // Send event to root if necessary
-              if (shouldEmitTileEvents) sendToRoot(evt);
+      downloadThreadReceivePort.listen(
+        (evt) async {
+          // Thread is sending tile data
+          if (evt is TileEvent) {
+            // Send event to root if necessary
+            if (shouldEmitTileEvents) sendToRoot(evt);
 
-              // Queue tiles for retry if failed and not already a retry attempt
-              if (input.retryFailedRequestTiles &&
-                  evt is FailedRequestTileEvent &&
-                  !evt.wasRetryAttempt) {
-                if (isRetryingTiles) {
-                  assert(
-                    lastTileRetry == null,
-                    'Must not already have a recorded last tile',
-                  );
-                  lastTileRetry = evt.coordinates;
+            // Queue tiles for retry if failed and not already a retry attempt
+            if (input.retryFailedRequestTiles &&
+                evt is FailedRequestTileEvent &&
+                !evt.wasRetryAttempt) {
+              if (isRetryingTiles) {
+                assert(
+                  lastTileRetry == null,
+                  'Must not already have a recorded last tile',
+                );
+                lastTileRetry = evt.coordinates;
+              } else {
+                retryTiles.add(evt.coordinates);
+              }
+            }
+
+            // If buffering is in use, send a progress update with buffer info
+            if (input.maxBufferLength != 0) {
+              // Update correct thread buffer with new tile on success
+              if (evt is SuccessfulTileEvent) {
+                if (evt._wasBufferFlushed) {
+                  threadBuffersTiles[threadNo] = 0;
+                  threadBuffersSize[threadNo] = 0;
                 } else {
-                  retryTiles.add(evt.coordinates);
+                  threadBuffersTiles[threadNo]++;
+                  threadBuffersSize[threadNo] += evt.tileImage.lengthInBytes;
                 }
               }
 
-              // If buffering is in use, send a progress update with buffer info
-              if (input.maxBufferLength != 0) {
-                // Update correct thread buffer with new tile on success
-                if (evt is SuccessfulTileEvent) {
-                  if (evt._wasBufferFlushed) {
-                    threadBuffersTiles[threadNo] = 0;
-                    threadBuffersSize[threadNo] = 0;
-                  } else {
-                    threadBuffersTiles[threadNo]++;
-                    threadBuffersSize[threadNo] += evt.tileImage.lengthInBytes;
-                  }
-                }
+              // Update download progress and send to root if necessary
+              lastDownloadProgress = lastDownloadProgress._updateWithTile(
+                bufferedTiles: evt is SuccessfulTileEvent
+                    ? (
+                        count: threadBuffersTiles.reduce((a, b) => a + b),
+                        size: threadBuffersSize.reduce((a, b) => a + b) / 1024,
+                      )
+                    : null,
+                newTileEvent: evt,
+                elapsedDuration: downloadDuration.elapsed,
+                tilesPerSecond: getCurrentTPS(registerNewTPS: true),
+              );
+              if (shouldEmitDownloadProgress) {
+                sendToRoot(lastDownloadProgress);
+              }
 
-                // Update download progress and send to root if necessary
-                lastDownloadProgress = lastDownloadProgress._updateWithTile(
-                  bufferedTiles: evt is SuccessfulTileEvent
-                      ? (
-                          count: threadBuffersTiles.reduce((a, b) => a + b),
-                          size:
-                              threadBuffersSize.reduce((a, b) => a + b) / 1024,
-                        )
-                      : null,
-                  newTileEvent: evt,
-                  elapsedDuration: downloadDuration.elapsed,
-                  tilesPerSecond: getCurrentTPS(registerNewTPS: true),
-                );
-                if (shouldEmitDownloadProgress) {
-                  sendToRoot(lastDownloadProgress);
-                }
-
-                // For efficiency, only update recovery when the buffer is
-                // cleaned
-                // We don't want to update recovery to a tile that isn't cached
-                // (only buffered), because they'll be lost in the events
-                // recovery is designed to recover from
-                if (evt is SuccessfulTileEvent && evt._wasBufferFlushed) {
-                  updateRecovery();
-                }
-              } else {
-                // We do not need to care about buffering, which makes updates
-                // much easier
-
-                lastDownloadProgress = lastDownloadProgress._updateWithTile(
-                  newTileEvent: evt,
-                  elapsedDuration: downloadDuration.elapsed,
-                  tilesPerSecond: getCurrentTPS(registerNewTPS: true),
-                );
-                if (shouldEmitDownloadProgress) {
-                  sendToRoot(lastDownloadProgress);
-                }
-
+              // For efficiency, only update recovery when the buffer is
+              // cleaned
+              // We don't want to update recovery to a tile that isn't cached
+              // (only buffered), because they'll be lost in the events
+              // recovery is designed to recover from
+              if (evt is SuccessfulTileEvent && evt._wasBufferFlushed) {
                 updateRecovery();
               }
+            } else {
+              // We do not need to care about buffering, which makes updates
+              // much easier
 
-              return;
-            }
-
-            // Thread is requesting new tile coords
-            if (evt is int) {
-              // If pause requested, mark thread as paused and wait for resume
-              if (!pauseResumeSignal.isCompleted) {
-                threadPausedStates[threadNo].complete();
-                await pauseResumeSignal.future;
+              lastDownloadProgress = lastDownloadProgress._updateWithTile(
+                newTileEvent: evt,
+                elapsedDuration: downloadDuration.elapsed,
+                tilesPerSecond: getCurrentTPS(registerNewTPS: true),
+              );
+              if (shouldEmitDownloadProgress) {
+                sendToRoot(lastDownloadProgress);
               }
 
-              // Request a new tile coord fresh from the generator
-              // This is only necessary if we are not retrying tiles, but we
-              // just attempt anyway
-              requestTilePort.send(null);
-
-              // Wait for a tile coordinate to be generated if available
-              final nextCoordinates = (await tileQueue.take(1)).firstOrNull;
-
-              // Kill the thread if no new tiles are available
-              if (nextCoordinates == null) return sendPort.send(null);
-
-              // Otherwise, send the coordinate to the thread, marking whether
-              // it is a retry tile
-              return sendPort.send(
-                (
-                  tileCoordinates: nextCoordinates,
-                  isRetryAttempt: isRetryingTiles,
-                ),
-              );
+              updateRecovery();
             }
 
-            // Thread is establishing comms
-            if (evt is SendPort) {
-              sendPortCompleter.complete(evt);
-              sendPort = evt;
-              return;
+            return;
+          }
+
+          // Thread is requesting new tile coords
+          if (evt is int) {
+            // If pause requested, mark thread as paused and wait for resume
+            if (!pauseResumeSignal.isCompleted) {
+              threadPausedStates[threadNo].complete();
+              await pauseResumeSignal.future;
             }
 
-            // Thread ended, goto `onDone`
-            if (evt == null) return downloadThreadReceivePort.close();
-          },
-          onDone: () {
-            try {
-              cancelSignal.complete();
-              // If the signal is already complete, that's fine
-              // ignore: avoid_catching_errors, empty_catches
-            } on StateError {}
+            // Request a new tile coord fresh from the generator
+            // This is only necessary if we are not retrying tiles, but we
+            // just attempt anyway
+            requestTilePort.send(null);
 
-            threadKilled.complete();
-          },
-        );
+            // Wait for a tile coordinate to be generated if available
+            final nextCoordinates = (await tileQueue.take(1)).firstOrNull;
 
-        // Prevent completion of this function until the thread is shutdown
-        await threadKilled.future;
-      },
-      growable: false,
-    ),
+            // Kill the thread if no new tiles are available
+            if (nextCoordinates == null) return sendPort.send(null);
+
+            // Otherwise, send the coordinate to the thread, marking whether
+            // it is a retry tile
+            return sendPort.send((
+              tileCoordinates: nextCoordinates,
+              isRetryAttempt: isRetryingTiles,
+            ));
+          }
+
+          // Thread is establishing comms
+          if (evt is SendPort) {
+            sendPortCompleter.complete(evt);
+            sendPort = evt;
+            return;
+          }
+
+          // Thread ended, goto `onDone`
+          if (evt == null) return downloadThreadReceivePort.close();
+        },
+        onDone: () {
+          try {
+            cancelSignal.complete();
+            // If the signal is already complete, that's fine
+            // ignore: avoid_catching_errors, empty_catches
+          } on StateError {}
+
+          threadKilled.complete();
+        },
+      );
+
+      // Prevent completion of this function until the thread is shutdown
+      await threadKilled.future;
+    }, growable: false),
   );
 
   // Send final progress update

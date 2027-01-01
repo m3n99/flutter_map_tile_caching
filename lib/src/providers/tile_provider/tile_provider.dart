@@ -64,13 +64,13 @@ class FMTCTileProvider extends TileProvider {
     Client? httpClient,
     @visibleForTesting this.fakeNetworkDisconnect = false,
     Map<String, String>? headers,
-  })  : _wasClientAutomaticallyGenerated = httpClient == null,
-        httpClient = httpClient ?? IOClient(HttpClient()..userAgent = null),
-        super(
-          headers: (headers?.containsKey('User-Agent') ?? false)
-              ? headers
-              : _CustomUserAgentCompatMap(headers ?? {}),
-        );
+  }) : _wasClientAutomaticallyGenerated = httpClient == null,
+       httpClient = httpClient ?? IOClient(HttpClient()..userAgent = null),
+       super(
+         headers: (headers?.containsKey('User-Agent') ?? false)
+             ? headers
+             : _CustomUserAgentCompatMap(headers ?? {}),
+       );
 
   /// Create an [FMTCTileProvider] that interacts with all available stores,
   /// using one [BrowseStoreStrategy] efficiently
@@ -87,16 +87,16 @@ class FMTCTileProvider extends TileProvider {
     Client? httpClient,
     @visibleForTesting this.fakeNetworkDisconnect = false,
     Map<String, String>? headers,
-  })  : stores = const {},
-        otherStoresStrategy = allStoresStrategy,
-        useOtherStoresAsFallbackOnly = false,
-        _wasClientAutomaticallyGenerated = httpClient == null,
-        httpClient = httpClient ?? IOClient(HttpClient()..userAgent = null),
-        super(
-          headers: (headers?.containsKey('User-Agent') ?? false)
-              ? headers
-              : _CustomUserAgentCompatMap(headers ?? {}),
-        );
+  }) : stores = const {},
+       otherStoresStrategy = allStoresStrategy,
+       useOtherStoresAsFallbackOnly = false,
+       _wasClientAutomaticallyGenerated = httpClient == null,
+       httpClient = httpClient ?? IOClient(HttpClient()..userAgent = null),
+       super(
+         headers: (headers?.containsKey('User-Agent') ?? false)
+             ? headers
+             : _CustomUserAgentCompatMap(headers ?? {}),
+       );
 
   /// The store names from which to (possibly) read/update/create tiles from/in
   ///
@@ -348,16 +348,15 @@ class FMTCTileProvider extends TileProvider {
     void Function()? startedLoading,
     void Function()? finishedLoadingBytes,
     bool requireValidImage = false,
-  }) =>
-      _FMTCImageProvider.provideTile(
-        coords: coords,
-        options: options,
-        provider: this,
-        key: key,
-        startedLoading: startedLoading,
-        finishedLoadingBytes: finishedLoadingBytes,
-        requireValidImage: requireValidImage,
-      );
+  }) => _FMTCImageProvider.provideTile(
+    coords: coords,
+    options: options,
+    provider: this,
+    key: key,
+    startedLoading: startedLoading,
+    finishedLoadingBytes: finishedLoadingBytes,
+    requireValidImage: requireValidImage,
+  );
 
   /// Check whether a specified tile is cached in any of the current stores
   ///
@@ -416,11 +415,12 @@ class FMTCTileProvider extends TileProvider {
   /// by the backend once all available stores are known
   ({List<String> storeNames, bool includeOrExclude}) _compileReadableStores() {
     final excludeOrInclude = otherStoresStrategy != null;
-    final storeNames = (excludeOrInclude
-            ? stores.entries.where((e) => e.value == null)
-            : stores.entries.where((e) => e.value != null))
-        .map((e) => e.key)
-        .toList(growable: false);
+    final storeNames =
+        (excludeOrInclude
+                ? stores.entries.where((e) => e.value == null)
+                : stores.entries.where((e) => e.value != null))
+            .map((e) => e.key)
+            .toList(growable: false);
     return (storeNames: storeNames, includeOrExclude: !excludeOrInclude);
   }
 
@@ -442,16 +442,16 @@ class FMTCTileProvider extends TileProvider {
 
   @override
   int get hashCode => Object.hashAllUnordered([
-        otherStoresStrategy,
-        loadingStrategy,
-        useOtherStoresAsFallbackOnly,
-        recordHitsAndMisses,
-        cachedValidDuration,
-        urlTransformer,
-        errorHandler,
-        tileLoadingInterceptor,
-        httpClient,
-        ...stores.entries.map((e) => (e.key, e.value)),
-        ...headers.entries.map((e) => (e.key, e.value)),
-      ]);
+    otherStoresStrategy,
+    loadingStrategy,
+    useOtherStoresAsFallbackOnly,
+    recordHitsAndMisses,
+    cachedValidDuration,
+    urlTransformer,
+    errorHandler,
+    tileLoadingInterceptor,
+    httpClient,
+    ...stores.entries.map((e) => (e.key, e.value)),
+    ...headers.entries.map((e) => (e.key, e.value)),
+  ]);
 }

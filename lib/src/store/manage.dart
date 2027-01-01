@@ -22,18 +22,12 @@ class StoreManagement {
       FMTCBackendAccess.internal.storeGetMaxLength(storeName: _storeName);
 
   /// {@macro fmtc.backend.storeSetMaxLength}
-  Future<void> setMaxLength(int? newMaxLength) =>
-      FMTCBackendAccess.internal.storeSetMaxLength(
-        storeName: _storeName,
-        newMaxLength: newMaxLength,
-      );
+  Future<void> setMaxLength(int? newMaxLength) => FMTCBackendAccess.internal
+      .storeSetMaxLength(storeName: _storeName, newMaxLength: newMaxLength);
 
   /// {@macro fmtc.backend.createStore}
-  Future<void> create({int? maxLength}) =>
-      FMTCBackendAccess.internal.createStore(
-        storeName: _storeName,
-        maxLength: maxLength,
-      );
+  Future<void> create({int? maxLength}) => FMTCBackendAccess.internal
+      .createStore(storeName: _storeName, maxLength: maxLength);
 
   /// {@macro fmtc.backend.deleteStore}
   Future<void> delete() =>
@@ -60,6 +54,8 @@ class StoreManagement {
 
   /// {@macro fmtc.backend.removeTilesOlderThan}
   Future<void> removeTilesOlderThan({required DateTime expiry}) =>
-      FMTCBackendAccess.internal
-          .removeTilesOlderThan(storeName: _storeName, expiry: expiry);
+      FMTCBackendAccess.internal.removeTilesOlderThan(
+        storeName: _storeName,
+        expiry: expiry,
+      );
 }

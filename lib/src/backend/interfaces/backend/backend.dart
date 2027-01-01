@@ -42,16 +42,12 @@ abstract interface class FMTCBackend {
   /// directory - it is recommended to not use a typical cache directory, as the
   /// OS can clear these without notice at any time.
   /// {@endtemplate}
-  Future<void> initialise({
-    String? rootDirectory,
-  });
+  Future<void> initialise({String? rootDirectory});
 
   /// {@template fmtc.backend.uninitialise}
   /// Uninitialise this backend, and release whatever resources it is consuming
   ///
   /// If [deleteRoot] is `true`, then the root will be permanently deleted.
   /// {@endtemplate}
-  Future<void> uninitialise({
-    bool deleteRoot = false,
-  });
+  Future<void> uninitialise({bool deleteRoot = false});
 }

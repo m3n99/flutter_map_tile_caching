@@ -7,5 +7,5 @@ part of '../../../flutter_map_tile_caching.dart';
 ///
 /// Used within [ValueNotifier]s, which are updated when a tile completes
 /// loading.
-typedef TileLoadingInterceptorMap
-    = Map<TileCoordinates, TileLoadingInterceptorResult>;
+typedef TileLoadingInterceptorMap =
+    Map<TileCoordinates, TileLoadingInterceptorResult>;

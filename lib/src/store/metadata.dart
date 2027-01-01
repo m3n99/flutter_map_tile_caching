@@ -17,26 +17,21 @@ class StoreMetadata {
       FMTCBackendAccess.internal.readMetadata(storeName: _storeName);
 
   /// {@macro fmtc.backend.setMetadata}
-  Future<void> set({
-    required String key,
-    required String value,
-  }) =>
-      FMTCBackendAccess.internal
-          .setMetadata(storeName: _storeName, key: key, value: value);
+  Future<void> set({required String key, required String value}) =>
+      FMTCBackendAccess.internal.setMetadata(
+        storeName: _storeName,
+        key: key,
+        value: value,
+      );
 
   /// {@macro fmtc.backend.setBulkMetadata}
-  Future<void> setBulk({
-    required Map<String, String> kvs,
-  }) =>
-      FMTCBackendAccess.internal
-          .setBulkMetadata(storeName: _storeName, kvs: kvs);
+  Future<void> setBulk({required Map<String, String> kvs}) => FMTCBackendAccess
+      .internal
+      .setBulkMetadata(storeName: _storeName, kvs: kvs);
 
   /// {@macro fmtc.backend.removeMetadata}
-  Future<String?> remove({
-    required String key,
-  }) =>
-      FMTCBackendAccess.internal
-          .removeMetadata(storeName: _storeName, key: key);
+  Future<String?> remove({required String key}) => FMTCBackendAccess.internal
+      .removeMetadata(storeName: _storeName, key: key);
 
   /// {@macro fmtc.backend.resetMetadata}
   Future<void> reset() =>

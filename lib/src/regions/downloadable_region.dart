@@ -18,9 +18,7 @@ class DownloadableRegion<R extends BaseRegion> {
     required this.crs,
   }) {
     if (minZoom > maxZoom) {
-      throw ArgumentError(
-        '`minZoom` must be less than or equal to `maxZoom`',
-      );
+      throw ArgumentError('`minZoom` must be less than or equal to `maxZoom`');
     }
     if (start < 1 || start > (end ?? double.infinity)) {
       throw ArgumentError(
@@ -65,14 +63,14 @@ class DownloadableRegion<R extends BaseRegion> {
   /// Throws if uncastable.
   @optionalTypeArgs
   DownloadableRegion<N> cast<N extends BaseRegion>() => DownloadableRegion._(
-        originalRegion as N,
-        minZoom: minZoom,
-        maxZoom: maxZoom,
-        options: options,
-        start: start,
-        end: end,
-        crs: crs,
-      );
+    originalRegion as N,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    options: options,
+    start: start,
+    end: end,
+    crs: crs,
+  );
 
   /// Output a value of type [T] dependent on [originalRegion] and its type [R]
   ///
@@ -80,20 +78,19 @@ class DownloadableRegion<R extends BaseRegion> {
   /// the equivalent where this is not required.
   T when<T>({
     required T Function(DownloadableRegion<RectangleRegion> rectangle)
-        rectangle,
+    rectangle,
     required T Function(DownloadableRegion<CircleRegion> circle) circle,
     required T Function(DownloadableRegion<LineRegion> line) line,
     required T Function(DownloadableRegion<CustomPolygonRegion> customPolygon)
-        customPolygon,
+    customPolygon,
     required T Function(DownloadableRegion<MultiRegion> multi) multi,
-  }) =>
-      maybeWhen(
-        rectangle: rectangle,
-        circle: circle,
-        line: line,
-        customPolygon: customPolygon,
-        multi: multi,
-      )!;
+  }) => maybeWhen(
+    rectangle: rectangle,
+    circle: circle,
+    line: line,
+    customPolygon: customPolygon,
+    multi: multi,
+  )!;
 
   /// Output a value of type [T] dependent on [originalRegion] and its type [R]
   ///
@@ -104,16 +101,15 @@ class DownloadableRegion<R extends BaseRegion> {
     T Function(DownloadableRegion<CircleRegion> circle)? circle,
     T Function(DownloadableRegion<LineRegion> line)? line,
     T Function(DownloadableRegion<CustomPolygonRegion> customPolygon)?
-        customPolygon,
+    customPolygon,
     T Function(DownloadableRegion<MultiRegion> multi)? multi,
-  }) =>
-      switch (originalRegion) {
-        RectangleRegion() => rectangle?.call(cast()),
-        CircleRegion() => circle?.call(cast()),
-        LineRegion() => line?.call(cast()),
-        CustomPolygonRegion() => customPolygon?.call(cast()),
-        MultiRegion() => multi?.call(cast()),
-      };
+  }) => switch (originalRegion) {
+    RectangleRegion() => rectangle?.call(cast()),
+    CircleRegion() => circle?.call(cast()),
+    LineRegion() => line?.call(cast()),
+    CustomPolygonRegion() => customPolygon?.call(cast()),
+    MultiRegion() => multi?.call(cast()),
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -129,12 +125,12 @@ class DownloadableRegion<R extends BaseRegion> {
 
   @override
   int get hashCode => Object.hashAllUnordered([
-        originalRegion,
-        minZoom,
-        maxZoom,
-        options,
-        start,
-        end,
-        crs,
-      ]);
+    originalRegion,
+    minZoom,
+    maxZoom,
+    options,
+    start,
+    end,
+    crs,
+  ]);
 }

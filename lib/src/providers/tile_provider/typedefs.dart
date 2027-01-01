@@ -8,6 +8,5 @@ part of '../../../flutter_map_tile_caching.dart';
 typedef UrlTransformer = String Function(String);
 
 /// Callback type for [FMTCTileProvider.errorHandler]
-typedef BrowsingExceptionHandler = Uint8List? Function(
-  FMTCBrowsingError exception,
-);
+typedef BrowsingExceptionHandler =
+    Uint8List? Function(FMTCBrowsingError exception);

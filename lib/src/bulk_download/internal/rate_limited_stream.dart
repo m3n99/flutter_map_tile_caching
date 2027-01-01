@@ -22,13 +22,10 @@ extension RateLimitedStream<E> on Stream<E> {
     bool cancelOnError = false,
   }) {
     Completer<void> emitEvt = Completer()..complete();
-    final timer = Timer.periodic(
-      minimumSpacing,
-      (_) {
-        /// Trigger an event emission every period
-        if (!emitEvt.isCompleted) emitEvt.complete();
-      },
-    );
+    final timer = Timer.periodic(minimumSpacing, (_) {
+      /// Trigger an event emission every period
+      if (!emitEvt.isCompleted) emitEvt.complete();
+    });
 
     return transform<Future<E>>(
       StreamTransformer.fromHandlers(

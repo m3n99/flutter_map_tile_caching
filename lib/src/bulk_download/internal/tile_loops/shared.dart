@@ -19,7 +19,7 @@ part 'generate.dart';
 @immutable
 class _Polygon {
   _Polygon((int, int) nw, (int, int) ne, (int, int) se, (int, int) sw)
-      : points = [nw, ne, se, sw] {
+    : points = [nw, ne, se, sw] {
     hashCode = Object.hashAll(points);
   }
 

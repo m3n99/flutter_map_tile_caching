@@ -1,4 +1,0 @@
-enum RegionSelectionMethod {
-  useMapCenter,
-  usePointer,
-}

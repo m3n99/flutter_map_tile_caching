@@ -46,9 +46,11 @@ class TileGenerators {
     final start = region.start - 1;
     final end = (region.end ?? double.infinity) - 1;
 
-    for (double zoomLvl = region.minZoom.toDouble();
-        zoomLvl <= region.maxZoom;
-        zoomLvl++) {
+    for (
+      double zoomLvl = region.minZoom.toDouble();
+      zoomLvl <= region.maxZoom;
+      zoomLvl++
+    ) {
       final intZoomLvl = zoomLvl.toInt();
       final scaleLvl = region.crs.scale(zoomLvl);
 
@@ -108,9 +110,11 @@ class TileGenerators {
       0,
     );
 
-    for (double zoomLvl = region.minZoom.toDouble();
-        zoomLvl <= region.maxZoom;
-        zoomLvl++) {
+    for (
+      double zoomLvl = region.minZoom.toDouble();
+      zoomLvl <= region.maxZoom;
+      zoomLvl++
+    ) {
       final intZoomLvl = zoomLvl.toInt();
       final scaleLvl = region.crs.scale(zoomLvl);
 
@@ -119,7 +123,8 @@ class TileGenerators {
                   region.options.tileDimension)
               .floor();
 
-      final radius = centerTile.$2 -
+      final radius =
+          centerTile.$2 -
           (region.crs.latLngToXY(edgeTile, scaleLvl).$2 /
                   region.options.tileDimension)
               .floor();
@@ -210,9 +215,11 @@ class TileGenerators {
             }
 
             await requestQueue.next;
-            sendPort.send(
-              (dx + centerTile.$1, -dy - 1 + centerTile.$2, intZoomLvl),
-            );
+            sendPort.send((
+              dx + centerTile.$1,
+              -dy - 1 + centerTile.$2,
+              intZoomLvl,
+            ));
           }
         }
       }
@@ -296,9 +303,11 @@ class TileGenerators {
     final start = region.start - 1;
     final end = (region.end ?? double.infinity) - 1;
 
-    for (double zoomLvl = region.minZoom.toDouble();
-        zoomLvl <= region.maxZoom;
-        zoomLvl++) {
+    for (
+      double zoomLvl = region.minZoom.toDouble();
+      zoomLvl <= region.maxZoom;
+      zoomLvl++
+    ) {
       final intZoomLvl = zoomLvl.toInt();
       final scaleLvl = region.crs.scale(zoomLvl);
 
@@ -331,27 +340,32 @@ class TileGenerators {
                 .floor();
         final rotatedRectangleNE =
             (region.crs.latLngToXY(rotatedRectangle.topRight, scaleLvl) /
-                        region.options.tileDimension)
-                    .ceil() -
-                (1, 0);
+                    region.options.tileDimension)
+                .ceil() -
+            (1, 0);
         final rotatedRectangleSW =
             (region.crs.latLngToXY(rotatedRectangle.bottomLeft, scaleLvl) /
-                        region.options.tileDimension)
-                    .ceil() -
-                (0, 1);
+                    region.options.tileDimension)
+                .ceil() -
+            (0, 1);
         final rotatedRectangleSE =
             (region.crs.latLngToXY(rotatedRectangle.bottomRight, scaleLvl) /
-                        region.options.tileDimension)
-                    .ceil() -
-                (1, 1);
+                    region.options.tileDimension)
+                .ceil() -
+            (1, 1);
 
-        final straightRectangleNW = (region.crs.latLngToXY(
-                  LatLng(rotatedRectangleLats.max, rotatedRectangleLngs.min),
-                  scaleLvl,
-                ) /
-                region.options.tileDimension)
-            .floor();
-        final straightRectangleSE = (region.crs.latLngToXY(
+        final straightRectangleNW =
+            (region.crs.latLngToXY(
+                      LatLng(
+                        rotatedRectangleLats.max,
+                        rotatedRectangleLngs.min,
+                      ),
+                      scaleLvl,
+                    ) /
+                    region.options.tileDimension)
+                .floor();
+        final straightRectangleSE =
+            (region.crs.latLngToXY(
                       LatLng(
                         rotatedRectangleLats.min,
                         rotatedRectangleLngs.max,
@@ -364,11 +378,17 @@ class TileGenerators {
 
         for (int x = straightRectangleNW.$1; x <= straightRectangleSE.$1; x++) {
           bool foundOverlappingTile = false;
-          for (int y = straightRectangleNW.$2;
-              y <= straightRectangleSE.$2;
-              y++) {
-            final tile =
-                _Polygon((x, y), (x + 1, y), (x + 1, y + 1), (x, y + 1));
+          for (
+            int y = straightRectangleNW.$2;
+            y <= straightRectangleSE.$2;
+            y++
+          ) {
+            final tile = _Polygon(
+              (x, y),
+              (x + 1, y),
+              (x + 1, y + 1),
+              (x, y + 1),
+            );
             if (generatedTiles.contains(tile.hashCode)) continue;
 
             if (overlap(
@@ -407,10 +427,8 @@ class TileGenerators {
   /// generic type [CustomPolygonRegion]
   @internal
   static Future<void> customPolygonTiles(
-    ({
-      SendPort sendPort,
-      DownloadableRegion<CustomPolygonRegion> region
-    }) input, {
+    ({SendPort sendPort, DownloadableRegion<CustomPolygonRegion> region})
+    input, {
     StreamQueue? multiRequestQueue,
   }) async {
     final region = input.region;
@@ -430,16 +448,19 @@ class TileGenerators {
     final start = region.start - 1;
     final end = (region.end ?? double.infinity) - 1;
 
-    for (double zoomLvl = region.minZoom.toDouble();
-        zoomLvl <= region.maxZoom;
-        zoomLvl++) {
+    for (
+      double zoomLvl = region.minZoom.toDouble();
+      zoomLvl <= region.maxZoom;
+      zoomLvl++
+    ) {
       final intZoomLvl = zoomLvl.toInt();
       final scaleLvl = region.crs.scale(zoomLvl);
 
       final allOutlineTiles = <(int, int)>{};
 
-      final pointsOutline = region.originalRegion.outline
-          .map((e) => region.crs.latLngToXY(e, scaleLvl).floorToDouble());
+      final pointsOutline = region.originalRegion.outline.map(
+        (e) => region.crs.latLngToXY(e, scaleLvl).floorToDouble(),
+      );
 
       for (final triangle in Earcut.triangulateRaw(
         List.generate(
@@ -545,26 +566,26 @@ class TileGenerators {
             crs: region.crs,
           )
           .when(
-            rectangle: (region) => rectangleTiles(
-              (sendPort: input.sendPort, region: region),
-              multiRequestQueue: requestQueue,
-            ),
-            circle: (region) => circleTiles(
-              (sendPort: input.sendPort, region: region),
-              multiRequestQueue: requestQueue,
-            ),
-            line: (region) => lineTiles(
-              (sendPort: input.sendPort, region: region),
-              multiRequestQueue: requestQueue,
-            ),
-            customPolygon: (region) => customPolygonTiles(
-              (sendPort: input.sendPort, region: region),
-              multiRequestQueue: requestQueue,
-            ),
-            multi: (region) => multiTiles(
-              (sendPort: input.sendPort, region: region),
-              multiRequestQueue: requestQueue,
-            ),
+            rectangle: (region) => rectangleTiles((
+              sendPort: input.sendPort,
+              region: region,
+            ), multiRequestQueue: requestQueue),
+            circle: (region) => circleTiles((
+              sendPort: input.sendPort,
+              region: region,
+            ), multiRequestQueue: requestQueue),
+            line: (region) => lineTiles((
+              sendPort: input.sendPort,
+              region: region,
+            ), multiRequestQueue: requestQueue),
+            customPolygon: (region) => customPolygonTiles((
+              sendPort: input.sendPort,
+              region: region,
+            ), multiRequestQueue: requestQueue),
+            multi: (region) => multiTiles((
+              sendPort: input.sendPort,
+              region: region,
+            ), multiRequestQueue: requestQueue),
           );
     }
 

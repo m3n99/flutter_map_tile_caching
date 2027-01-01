@@ -60,7 +60,7 @@ class SuccessfulTileEvent extends TileEvent
     required this.tileImage,
     required this.fetchResponse,
     required this._wasBufferFlushed,
-  })  : super._();
+  }) : super._();
 
   @override
   final Uint8List tileImage;

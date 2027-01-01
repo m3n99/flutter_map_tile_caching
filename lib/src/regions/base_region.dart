@@ -35,14 +35,13 @@ sealed class BaseRegion {
     required T Function(LineRegion line) line,
     required T Function(CustomPolygonRegion customPolygon) customPolygon,
     required T Function(MultiRegion multi) multi,
-  }) =>
-      maybeWhen(
-        rectangle: rectangle,
-        circle: circle,
-        line: line,
-        customPolygon: customPolygon,
-        multi: multi,
-      )!;
+  }) => maybeWhen(
+    rectangle: rectangle,
+    circle: circle,
+    line: line,
+    customPolygon: customPolygon,
+    multi: multi,
+  )!;
 
   /// Output a value of type [T] the type of this region
   ///
@@ -62,15 +61,13 @@ sealed class BaseRegion {
     T Function(LineRegion line)? line,
     T Function(CustomPolygonRegion customPolygon)? customPolygon,
     T Function(MultiRegion multi)? multi,
-  }) =>
-      switch (this) {
-        RectangleRegion() => rectangle?.call(this as RectangleRegion),
-        CircleRegion() => circle?.call(this as CircleRegion),
-        LineRegion() => line?.call(this as LineRegion),
-        CustomPolygonRegion() =>
-          customPolygon?.call(this as CustomPolygonRegion),
-        MultiRegion() => multi?.call(this as MultiRegion),
-      };
+  }) => switch (this) {
+    RectangleRegion() => rectangle?.call(this as RectangleRegion),
+    CircleRegion() => circle?.call(this as CircleRegion),
+    LineRegion() => line?.call(this as LineRegion),
+    CustomPolygonRegion() => customPolygon?.call(this as CustomPolygonRegion),
+    MultiRegion() => multi?.call(this as MultiRegion),
+  };
 
   /// Generate the [DownloadableRegion] ready for bulk downloading
   ///

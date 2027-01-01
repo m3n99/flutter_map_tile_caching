@@ -7,10 +7,7 @@ import 'package:objectbox/objectbox.dart';
 @Entity()
 class ObjectBoxRoot {
   /// Create a new cache for root-level statistics in ObjectBox
-  ObjectBoxRoot({
-    required this.length,
-    required this.size,
-  });
+  ObjectBoxRoot({required this.length, required this.size});
 
   /// ObjectBox ID
   @Id()

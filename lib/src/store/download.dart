@@ -165,10 +165,8 @@ class StoreDownload {
   /// ---
   ///
   /// {@macro fmtc.bulkDownload.numInstances}
-  ({
-    Stream<TileEvent> tileEvents,
-    Stream<DownloadProgress> downloadProgress,
-  }) startForeground({
+  ({Stream<TileEvent> tileEvents, Stream<DownloadProgress> downloadProgress})
+  startForeground({
     required DownloadableRegion region,
     int parallelThreads = 5,
     int maxBufferLength = 200,
@@ -253,24 +251,32 @@ class StoreDownload {
     // avoided if unnecessary
     // We treat listen & resume and cancel & pause as the same event
     final downloadProgressStreamController = StreamController<DownloadProgress>(
-      onListen: () async => (await sendPortCompleter.future)
-          .send(_DownloadManagerControlCmd.startEmittingDownloadProgress),
-      onResume: () async => (await sendPortCompleter.future)
-          .send(_DownloadManagerControlCmd.startEmittingDownloadProgress),
-      onPause: () async => (await sendPortCompleter.future)
-          .send(_DownloadManagerControlCmd.stopEmittingDownloadProgress),
-      onCancel: () async => (await sendPortCompleter.future)
-          .send(_DownloadManagerControlCmd.stopEmittingDownloadProgress),
+      onListen: () async => (await sendPortCompleter.future).send(
+        _DownloadManagerControlCmd.startEmittingDownloadProgress,
+      ),
+      onResume: () async => (await sendPortCompleter.future).send(
+        _DownloadManagerControlCmd.startEmittingDownloadProgress,
+      ),
+      onPause: () async => (await sendPortCompleter.future).send(
+        _DownloadManagerControlCmd.stopEmittingDownloadProgress,
+      ),
+      onCancel: () async => (await sendPortCompleter.future).send(
+        _DownloadManagerControlCmd.stopEmittingDownloadProgress,
+      ),
     );
     final tileEventsStreamController = StreamController<TileEvent>(
-      onListen: () async => (await sendPortCompleter.future)
-          .send(_DownloadManagerControlCmd.startEmittingTileEvents),
-      onResume: () async => (await sendPortCompleter.future)
-          .send(_DownloadManagerControlCmd.startEmittingTileEvents),
-      onPause: () async => (await sendPortCompleter.future)
-          .send(_DownloadManagerControlCmd.stopEmittingTileEvents),
-      onCancel: () async => (await sendPortCompleter.future)
-          .send(_DownloadManagerControlCmd.stopEmittingTileEvents),
+      onListen: () async => (await sendPortCompleter.future).send(
+        _DownloadManagerControlCmd.startEmittingTileEvents,
+      ),
+      onResume: () async => (await sendPortCompleter.future).send(
+        _DownloadManagerControlCmd.startEmittingTileEvents,
+      ),
+      onPause: () async => (await sendPortCompleter.future).send(
+        _DownloadManagerControlCmd.stopEmittingTileEvents,
+      ),
+      onCancel: () async => (await sendPortCompleter.future).send(
+        _DownloadManagerControlCmd.stopEmittingTileEvents,
+      ),
     );
 
     // Prepare control mechanisms
@@ -371,15 +377,15 @@ class StoreDownload {
   /// Note that this does not require an existing/ready store, or a sensical
   /// [DownloadableRegion.options].
   Future<int> countTiles(DownloadableRegion region) => compute(
-        (region) => region.when(
-          rectangle: TileCounters.rectangleTiles,
-          circle: TileCounters.circleTiles,
-          line: TileCounters.lineTiles,
-          customPolygon: TileCounters.customPolygonTiles,
-          multi: TileCounters.multiTiles,
-        ),
-        region,
-      );
+    (region) => region.when(
+      rectangle: TileCounters.rectangleTiles,
+      circle: TileCounters.circleTiles,
+      line: TileCounters.lineTiles,
+      customPolygon: TileCounters.customPolygonTiles,
+      multi: TileCounters.multiTiles,
+    ),
+    region,
+  );
 
   /// Count the number of tiles within the specified region
   ///
@@ -448,9 +454,10 @@ class StoreDownload {
       instance.resumingAfterPause = null;
     });
 
-    return Future.any(
-      [instance.resumingAfterPause!.future, instance.pausingCompleter.future],
-    );
+    return Future.any([
+      instance.resumingAfterPause!.future,
+      instance.pausingCompleter.future,
+    ]);
   }
 
   /// Resume (after a [pause]) the ongoing foreground download

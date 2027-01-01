@@ -28,9 +28,7 @@ class RootStats {
     'This feature was deprecated in v10, and will be removed in a future '
     'version.',
   )
-  Stream<void> watchRecovery({
-    bool triggerImmediately = false,
-  }) =>
+  Stream<void> watchRecovery({bool triggerImmediately = false}) =>
       FMTCRoot.recovery.watch(triggerImmediately: triggerImmediately);
 
   /// {@macro fmtc.backend.watchStores}

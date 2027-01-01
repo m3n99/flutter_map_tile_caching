@@ -42,33 +42,32 @@ class _FMTCImageProvider extends ImageProvider<_FMTCImageProvider> {
   ImageStreamCompleter loadImage(
     _FMTCImageProvider key,
     ImageDecoderCallback decode,
-  ) =>
-      MultiFrameImageStreamCompleter(
-        codec: provideTile(
-          coords: coords,
-          options: options,
-          provider: provider,
-          key: key,
-          finishedLoadingBytes: finishedLoadingBytes,
-          startedLoading: startedLoading,
-          requireValidImage: true,
-        ).then(ImmutableBuffer.fromUint8List).then((v) => decode(v)),
-        scale: 1,
-        debugLabel: coords.toString(),
-        informationCollector: () {
-          final tileUrl = provider.getTileUrl(coords, options);
+  ) => MultiFrameImageStreamCompleter(
+    codec: provideTile(
+      coords: coords,
+      options: options,
+      provider: provider,
+      key: key,
+      finishedLoadingBytes: finishedLoadingBytes,
+      startedLoading: startedLoading,
+      requireValidImage: true,
+    ).then(ImmutableBuffer.fromUint8List).then((v) => decode(v)),
+    scale: 1,
+    debugLabel: coords.toString(),
+    informationCollector: () {
+      final tileUrl = provider.getTileUrl(coords, options);
 
-          return [
-            DiagnosticsProperty('Stores', provider.stores),
-            DiagnosticsProperty('Tile coordinates', coords),
-            DiagnosticsProperty('Tile URL', tileUrl),
-            DiagnosticsProperty(
-              'Tile storage-suitable UID',
-              provider.urlTransformer?.call(tileUrl) ?? tileUrl,
-            ),
-          ];
-        },
-      );
+      return [
+        DiagnosticsProperty('Stores', provider.stores),
+        DiagnosticsProperty('Tile coordinates', coords),
+        DiagnosticsProperty('Tile URL', tileUrl),
+        DiagnosticsProperty(
+          'Tile storage-suitable UID',
+          provider.urlTransformer?.call(tileUrl) ?? tileUrl,
+        ),
+      ];
+    },
+  );
 
   /// {@macro fmtc.tileProvider.provideTile}
   static Future<Uint8List> provideTile({
@@ -82,8 +81,9 @@ class _FMTCImageProvider extends ImageProvider<_FMTCImageProvider> {
   }) async {
     startedLoading?.call();
 
-    final currentTLIR =
-        provider.tileLoadingInterceptor != null ? _TLIRConstructor._() : null;
+    final currentTLIR = provider.tileLoadingInterceptor != null
+        ? _TLIRConstructor._()
+        : null;
 
     void close([({Object error, StackTrace stackTrace})? error]) {
       finishedLoadingBytes?.call();
@@ -104,8 +104,8 @@ class _FMTCImageProvider extends ImageProvider<_FMTCImageProvider> {
             existingStores: currentTLIR.existingStores,
             tileRetrievedFromOtherStoresAsFallback:
                 currentTLIR.tileRetrievableFromOtherStoresAsFallback &&
-                    currentTLIR.resultPath ==
-                        TileLoadingInterceptorResultPath.cacheAsFallback,
+                currentTLIR.resultPath ==
+                    TileLoadingInterceptorResultPath.cacheAsFallback,
             needsUpdating: currentTLIR.needsUpdating,
             hitOrMiss: currentTLIR.hitOrMiss,
             storesWriteResult: currentTLIR.storesWriteResult,

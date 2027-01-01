@@ -49,9 +49,7 @@ class StoreStats {
   Future<int> get misses => all.then((a) => a.misses);
 
   /// {@macro fmtc.backend.watchStores}
-  Stream<void> watchChanges({
-    bool triggerImmediately = false,
-  }) async* {
+  Stream<void> watchChanges({bool triggerImmediately = false}) async* {
     final stream = FMTCBackendAccess.internal.watchStores(
       storeNames: [_storeName],
       triggerImmediately: triggerImmediately,
@@ -83,8 +81,9 @@ class StoreStats {
     int? cacheWidth,
     int? cacheHeight,
   }) async {
-    final latestTile =
-        await FMTCBackendAccess.internal.readLatestTile(storeName: _storeName);
+    final latestTile = await FMTCBackendAccess.internal.readLatestTile(
+      storeName: _storeName,
+    );
     if (latestTile == null) return null;
 
     return Image.memory(

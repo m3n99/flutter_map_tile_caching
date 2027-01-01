@@ -14,7 +14,8 @@ Future<void> _singleDownloadThread(
     String Function(String) urlTransformer,
     Map<String, String> headers,
     FMTCBackendInternalThreadSafe backend,
-  }) input,
+  })
+  input,
 ) async {
   // Setup two-way communications
   final receivePort = ReceivePort();
@@ -36,10 +37,9 @@ Future<void> _singleDownloadThread(
   while (true) {
     // Request new data from manager
     send(0);
-    final managerInput = (await tileQueue.next) as ({
-      (int, int, int) tileCoordinates,
-      bool isRetryAttempt,
-    })?;
+    final managerInput =
+        (await tileQueue.next)
+            as ({(int, int, int) tileCoordinates, bool isRetryAttempt})?;
 
     // Cleanup resources and shutdown if no more data available
     if (managerInput == null) {
@@ -78,10 +78,9 @@ Future<void> _singleDownloadThread(
     // If skipping existing tile, perform extra checks
     if (input.skipExistingTiles) {
       if ((await input.backend.readTile(
-        url: matcherUrl,
-        storeName: input.storeName,
-      ))
-              ?.bytes
+            url: matcherUrl,
+            storeName: input.storeName,
+          ))?.bytes
           case final bytes?) {
         send(
           ExistingTileEvent._(
@@ -98,8 +97,10 @@ Future<void> _singleDownloadThread(
     // Fetch new tile from URL
     final Response response;
     try {
-      response =
-          await httpClient.get(Uri.parse(networkUrl), headers: input.headers);
+      response = await httpClient.get(
+        Uri.parse(networkUrl),
+        headers: input.headers,
+      );
       // We don't care about the exact error
       // ignore: avoid_catches_without_on_clauses
     } catch (err) {

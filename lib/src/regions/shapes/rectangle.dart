@@ -22,20 +22,23 @@ class RectangleRegion extends BaseRegion {
     int start = 1,
     int? end,
     Crs crs = const Epsg3857(),
-  }) =>
-      DownloadableRegion._(
-        this,
-        minZoom: minZoom,
-        maxZoom: maxZoom,
-        options: options,
-        start: start,
-        end: end,
-        crs: crs,
-      );
+  }) => DownloadableRegion._(
+    this,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    options: options,
+    start: start,
+    end: end,
+    crs: crs,
+  );
 
   @override
-  List<LatLng> toOutline() =>
-      [bounds.northEast, bounds.southEast, bounds.southWest, bounds.northWest];
+  List<LatLng> toOutline() => [
+    bounds.northEast,
+    bounds.southEast,
+    bounds.southWest,
+    bounds.northWest,
+  ];
 
   @override
   bool operator ==(Object other) =>

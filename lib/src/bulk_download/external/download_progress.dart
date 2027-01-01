@@ -43,19 +43,19 @@ class DownloadProgress {
     required this.maxTilesCount,
     required this._tilesPerSecondLimit,
     required this._retryFailedRequestTiles,
-  })  : successfulTilesCount = 0,
-        successfulTilesSize = 0,
-        bufferedTilesCount = 0,
-        bufferedTilesSize = 0,
-        seaTilesCount = 0,
-        seaTilesSize = 0,
-        existingTilesCount = 0,
-        existingTilesSize = 0,
-        negativeResponseTilesCount = 0,
-        failedRequestTilesCount = 0,
-        retryTilesQueuedCount = 0,
-        elapsedDuration = Duration.zero,
-        tilesPerSecond = 0;
+  }) : successfulTilesCount = 0,
+       successfulTilesSize = 0,
+       bufferedTilesCount = 0,
+       bufferedTilesSize = 0,
+       seaTilesCount = 0,
+       seaTilesSize = 0,
+       existingTilesCount = 0,
+       existingTilesSize = 0,
+       negativeResponseTilesCount = 0,
+       failedRequestTilesCount = 0,
+       retryTilesQueuedCount = 0,
+       elapsedDuration = Duration.zero,
+       tilesPerSecond = 0;
 
   /// Create a new progress object based on the existing one, due to a new tile
   /// event
@@ -75,80 +75,82 @@ class DownloadProgress {
     ({int count, double size})? bufferedTiles,
     required Duration elapsedDuration,
     required double tilesPerSecond,
-  }) =>
-      DownloadProgress._(
-        successfulTilesCount: successfulTilesCount +
-            (newTileEvent is SuccessfulTileEvent ? 1 : 0),
-        successfulTilesSize: successfulTilesSize +
-            (newTileEvent is SuccessfulTileEvent
-                ? newTileEvent.tileImage.lengthInBytes / 1024
-                : 0),
-        bufferedTilesCount: bufferedTiles?.count ?? bufferedTilesCount,
-        bufferedTilesSize: bufferedTiles?.size ?? bufferedTilesSize,
-        seaTilesCount: seaTilesCount + (newTileEvent is SeaTileEvent ? 1 : 0),
-        seaTilesSize: seaTilesSize +
-            (newTileEvent is SeaTileEvent
-                ? newTileEvent.tileImage.lengthInBytes / 1024
-                : 0),
-        existingTilesCount:
-            existingTilesCount + (newTileEvent is ExistingTileEvent ? 1 : 0),
-        existingTilesSize: existingTilesSize +
-            (newTileEvent is ExistingTileEvent
-                ? newTileEvent.tileImage.lengthInBytes / 1024
-                : 0),
-        negativeResponseTilesCount: negativeResponseTilesCount +
-            (newTileEvent is NegativeResponseTileEvent ? 1 : 0),
-        failedRequestTilesCount: failedRequestTilesCount +
-            (newTileEvent is FailedRequestTileEvent &&
-                    (newTileEvent.wasRetryAttempt || !_retryFailedRequestTiles)
-                ? 1
-                : 0),
-        retryTilesQueuedCount: retryTilesQueuedCount +
-            (newTileEvent is FailedRequestTileEvent &&
-                    _retryFailedRequestTiles &&
-                    !newTileEvent.wasRetryAttempt
-                ? 1
-                : newTileEvent.wasRetryAttempt
-                    ? -1
-                    : 0),
-        maxTilesCount: maxTilesCount,
-        elapsedDuration: elapsedDuration,
-        tilesPerSecond: tilesPerSecond,
-        tilesPerSecondLimit: _tilesPerSecondLimit,
-        retryFailedRequestTiles: _retryFailedRequestTiles,
-      );
+  }) => DownloadProgress._(
+    successfulTilesCount:
+        successfulTilesCount + (newTileEvent is SuccessfulTileEvent ? 1 : 0),
+    successfulTilesSize:
+        successfulTilesSize +
+        (newTileEvent is SuccessfulTileEvent
+            ? newTileEvent.tileImage.lengthInBytes / 1024
+            : 0),
+    bufferedTilesCount: bufferedTiles?.count ?? bufferedTilesCount,
+    bufferedTilesSize: bufferedTiles?.size ?? bufferedTilesSize,
+    seaTilesCount: seaTilesCount + (newTileEvent is SeaTileEvent ? 1 : 0),
+    seaTilesSize:
+        seaTilesSize +
+        (newTileEvent is SeaTileEvent
+            ? newTileEvent.tileImage.lengthInBytes / 1024
+            : 0),
+    existingTilesCount:
+        existingTilesCount + (newTileEvent is ExistingTileEvent ? 1 : 0),
+    existingTilesSize:
+        existingTilesSize +
+        (newTileEvent is ExistingTileEvent
+            ? newTileEvent.tileImage.lengthInBytes / 1024
+            : 0),
+    negativeResponseTilesCount:
+        negativeResponseTilesCount +
+        (newTileEvent is NegativeResponseTileEvent ? 1 : 0),
+    failedRequestTilesCount:
+        failedRequestTilesCount +
+        (newTileEvent is FailedRequestTileEvent &&
+                (newTileEvent.wasRetryAttempt || !_retryFailedRequestTiles)
+            ? 1
+            : 0),
+    retryTilesQueuedCount:
+        retryTilesQueuedCount +
+        (newTileEvent is FailedRequestTileEvent &&
+                _retryFailedRequestTiles &&
+                !newTileEvent.wasRetryAttempt
+            ? 1
+            : newTileEvent.wasRetryAttempt
+            ? -1
+            : 0),
+    maxTilesCount: maxTilesCount,
+    elapsedDuration: elapsedDuration,
+    tilesPerSecond: tilesPerSecond,
+    tilesPerSecondLimit: _tilesPerSecondLimit,
+    retryFailedRequestTiles: _retryFailedRequestTiles,
+  );
 
   /// Create a new progress object based on the existing one, without a new tile
   DownloadProgress _updateWithoutTile({
     required Duration elapsedDuration,
     required double tilesPerSecond,
-  }) =>
-      DownloadProgress._(
-        successfulTilesCount: successfulTilesCount,
-        successfulTilesSize: successfulTilesSize,
-        bufferedTilesCount: bufferedTilesCount,
-        bufferedTilesSize: bufferedTilesSize,
-        seaTilesCount: seaTilesCount,
-        seaTilesSize: seaTilesSize,
-        existingTilesCount: existingTilesCount,
-        existingTilesSize: existingTilesSize,
-        negativeResponseTilesCount: negativeResponseTilesCount,
-        failedRequestTilesCount: failedRequestTilesCount,
-        retryTilesQueuedCount: retryTilesQueuedCount,
-        maxTilesCount: maxTilesCount,
-        elapsedDuration: elapsedDuration,
-        tilesPerSecond: tilesPerSecond,
-        tilesPerSecondLimit: _tilesPerSecondLimit,
-        retryFailedRequestTiles: _retryFailedRequestTiles,
-      );
+  }) => DownloadProgress._(
+    successfulTilesCount: successfulTilesCount,
+    successfulTilesSize: successfulTilesSize,
+    bufferedTilesCount: bufferedTilesCount,
+    bufferedTilesSize: bufferedTilesSize,
+    seaTilesCount: seaTilesCount,
+    seaTilesSize: seaTilesSize,
+    existingTilesCount: existingTilesCount,
+    existingTilesSize: existingTilesSize,
+    negativeResponseTilesCount: negativeResponseTilesCount,
+    failedRequestTilesCount: failedRequestTilesCount,
+    retryTilesQueuedCount: retryTilesQueuedCount,
+    maxTilesCount: maxTilesCount,
+    elapsedDuration: elapsedDuration,
+    tilesPerSecond: tilesPerSecond,
+    tilesPerSecondLimit: _tilesPerSecondLimit,
+    retryFailedRequestTiles: _retryFailedRequestTiles,
+  );
 
   /// Create a new progress object that represents a finished download
   ///
   /// This means [tilesPerSecond] is set to 0, and the buffered statistics are
   /// set to 0.
-  DownloadProgress _updateToComplete({
-    required Duration elapsedDuration,
-  }) =>
+  DownloadProgress _updateToComplete({required Duration elapsedDuration}) =>
       DownloadProgress._(
         successfulTilesCount: successfulTilesCount,
         successfulTilesSize: successfulTilesSize,
@@ -322,15 +324,15 @@ class DownloadProgress {
   /// > It is not recommended to display this value directly to your user.
   /// > Instead, prefer using language such as 'about 𝑥 minutes remaining'.
   Duration get estTotalDuration => switch (tilesPerSecond) {
-        < 0 => throw RangeError('Impossible `tilesPerSecond`'),
-        == 0 || < 0.1 => Duration.zero,
-        _ => Duration(
-            seconds: max(
-              elapsedDuration.inSeconds, // Prevent negative time remaining
-              (maxTilesCount / tilesPerSecond).round(),
-            ),
-          ),
-      };
+    < 0 => throw RangeError('Impossible `tilesPerSecond`'),
+    == 0 || < 0.1 => Duration.zero,
+    _ => Duration(
+      seconds: max(
+        elapsedDuration.inSeconds, // Prevent negative time remaining
+        (maxTilesCount / tilesPerSecond).round(),
+      ),
+    ),
+  };
 
   /// The estimated remaining duration of the download
   ///
@@ -369,20 +371,20 @@ class DownloadProgress {
 
   @override
   int get hashCode => Object.hashAllUnordered([
-        successfulTilesCount,
-        successfulTilesSize,
-        bufferedTilesCount,
-        bufferedTilesSize,
-        seaTilesCount,
-        seaTilesSize,
-        existingTilesCount,
-        existingTilesSize,
-        negativeResponseTilesCount,
-        failedRequestTilesCount,
-        retryTilesQueuedCount,
-        maxTilesCount,
-        elapsedDuration,
-        tilesPerSecond,
-        _tilesPerSecondLimit,
-      ]);
+    successfulTilesCount,
+    successfulTilesSize,
+    bufferedTilesCount,
+    bufferedTilesSize,
+    seaTilesCount,
+    seaTilesSize,
+    existingTilesCount,
+    existingTilesSize,
+    negativeResponseTilesCount,
+    failedRequestTilesCount,
+    retryTilesQueuedCount,
+    maxTilesCount,
+    elapsedDuration,
+    tilesPerSecond,
+    _tilesPerSecondLimit,
+  ]);
 }

@@ -68,9 +68,7 @@ abstract interface class FMTCBackendInternal
   ///
   /// `null` means there is no configured limit.
   /// {@endtemplate}
-  Future<int?> storeGetMaxLength({
-    required String storeName,
-  });
+  Future<int?> storeGetMaxLength({required String storeName});
 
   /// {@template fmtc.backend.storeSetMaxLength}
   /// Set the maximum allowable number of tiles within the specified store
@@ -88,9 +86,7 @@ abstract interface class FMTCBackendInternal
   /// {@template fmtc.backend.storeExists}
   /// Check whether the specified store currently exists
   /// {@endtemplate}
-  Future<bool> storeExists({
-    required String storeName,
-  });
+  Future<bool> storeExists({required String storeName});
 
   /// {@template fmtc.backend.createStore}
   /// Create a new store with the specified name
@@ -115,9 +111,7 @@ abstract interface class FMTCBackendInternal
   ///
   /// Does nothing if the store does not already exist.
   /// {@endtemplate}
-  Future<void> deleteStore({
-    required String storeName,
-  });
+  Future<void> deleteStore({required String storeName});
 
   /// {@template fmtc.backend.resetStore}
   /// Remove all the tiles from within the specified store
@@ -131,9 +125,7 @@ abstract interface class FMTCBackendInternal
   ///
   /// Does nothing if the store does not already exist.
   /// {@endtemplate}
-  Future<void> resetStore({
-    required String storeName,
-  });
+  Future<void> resetStore({required String storeName});
 
   /// {@template fmtc.backend.renameStore}
   /// Change the name of the specified store to the specified new store name
@@ -181,11 +173,13 @@ abstract interface class FMTCBackendInternal
   /// `intersectedStoreNames` & `allStoreNames` will be empty if `tile` is
   /// `null`.
   Future<
-      ({
-        BackendTile? tile,
-        List<String> intersectedStoreNames,
-        List<String> allStoreNames,
-      })> readTile({
+    ({
+      BackendTile? tile,
+      List<String> intersectedStoreNames,
+      List<String> allStoreNames,
+    })
+  >
+  readTile({
     required String url,
     required ({List<String> storeNames, bool includeOrExclude}) storeNames,
   });
@@ -194,9 +188,7 @@ abstract interface class FMTCBackendInternal
   /// Retrieve the tile most recently modified in the specified store, if any
   /// tiles exist
   /// {@endtemplate}
-  Future<BackendTile?> readLatestTile({
-    required String storeName,
-  });
+  Future<BackendTile?> readLatestTile({required String storeName});
 
   /// Create or update a tile (given a [url] and its [bytes]) in the specified
   /// store
@@ -222,15 +214,10 @@ abstract interface class FMTCBackendInternal
   ///  * `true` : if the tile itself could be deleted (it was orphaned)
   ///  * `false`: if the tile still belonged to at least one other store
   @visibleForTesting
-  Future<bool?> deleteTile({
-    required String storeName,
-    required String url,
-  });
+  Future<bool?> deleteTile({required String storeName, required String url});
 
   /// Add a cache hit to all specified stores
-  Future<void> incrementStoreHits({
-    required List<String> storeNames,
-  });
+  Future<void> incrementStoreHits({required List<String> storeNames});
 
   /// Add a cache miss to all specified stores
   ///
@@ -280,9 +267,7 @@ abstract interface class FMTCBackendInternal
   /// {@template fmtc.backend.readMetadata}
   /// Retrieve the stored metadata for the specified store
   /// {@endtemplate}
-  Future<Map<String, String>> readMetadata({
-    required String storeName,
-  });
+  Future<Map<String, String>> readMetadata({required String storeName});
 
   /// {@template fmtc.backend.setMetadata}
   /// Set a key-value pair in the metadata for the specified store
@@ -328,9 +313,7 @@ abstract interface class FMTCBackendInternal
   /// This operation cannot be undone! Ensure you confirm with the user that
   /// this action is expected.
   /// {@endtemplate}
-  Future<void> resetMetadata({
-    required String storeName,
-  });
+  Future<void> resetMetadata({required String storeName});
 
   /// List all registered recovery regions
   ///
@@ -342,16 +325,14 @@ abstract interface class FMTCBackendInternal
   ///
   /// Not all regions are failed, requires the [RootRecovery] object to
   /// determine this.
-  Future<RecoveredRegion> getRecoverableRegion({
-    required int id,
-  });
+  ///
+  /// Returns `null` if there is no region with the specified ID.
+  Future<RecoveredRegion?> getRecoverableRegion({required int id});
 
   /// {@template fmtc.backend.cancelRecovery}
   /// Safely cancel the specified recoverable region
   /// {@endtemplate}
-  Future<void> cancelRecovery({
-    required int id,
-  });
+  Future<void> cancelRecovery({required int id});
 
   /// {@template fmtc.backend.watchRecovery}
   /// Watch for changes to the recovery system
@@ -360,9 +341,7 @@ abstract interface class FMTCBackendInternal
   /// Whenever this has an event, it is likely the other statistics will have
   /// changed.
   /// {@endtemplate}
-  Stream<void> watchRecovery({
-    required bool triggerImmediately,
-  });
+  Stream<void> watchRecovery({required bool triggerImmediately});
 
   /// {@template fmtc.backend.watchStores}
   /// Watch for changes in the specified stores
@@ -410,7 +389,5 @@ abstract interface class FMTCBackendInternal
   ///
   /// See [RootExternal] for more information about expected behaviour and
   /// errors.
-  Future<List<String>> listImportableStores({
-    required String path,
-  });
+  Future<List<String>> listImportableStores({required String path});
 }

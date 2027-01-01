@@ -71,6 +71,7 @@ class RootRecovery {
     final region = await FMTCBackendAccess.internal.getRecoverableRegion(
       id: id,
     );
+    if (region == null) return null;
 
     return (isFailed: !_downloadsOngoing.contains(region.id), region: region);
   }

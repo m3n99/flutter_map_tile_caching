@@ -119,7 +119,8 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
 
     // Obtain the `RootIsolateToken` to enable the worker isolate to use
     // ObjectBox
-    final resolvedRootIsolateToken = rootIsolateToken ??
+    final resolvedRootIsolateToken =
+        rootIsolateToken ??
         ServicesBinding.rootIsolateToken ??
         (throw StateError(
           'Unable to start FMTC in a background thread without access to a '
@@ -144,63 +145,60 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
     final workerInitialRes = _workerResOneShot[0]!
         .future // Completed directly by handler below
         .then<({Object err, StackTrace stackTrace})?>(
-      (res) {
-        _workerResOneShot.remove(0);
-        _sendPort = res!['sendPort'];
-        return null;
-      },
-      onError: (Object err, StackTrace stackTrace) {
-        _workerHandler.cancel();
-        _workerComplete.complete();
+          (res) {
+            _workerResOneShot.remove(0);
+            _sendPort = res!['sendPort'];
+            return null;
+          },
+          onError: (Object err, StackTrace stackTrace) {
+            _workerHandler.cancel();
+            _workerComplete.complete();
 
-        _workerId = 0;
-        _workerResOneShot.clear();
-        _workerResStreamed.clear();
+            _workerId = 0;
+            _workerResOneShot.clear();
+            _workerResStreamed.clear();
 
-        return (err: err, stackTrace: stackTrace);
-      },
-    );
+            return (err: err, stackTrace: stackTrace);
+          },
+        );
 
     // Setup worker comms/response handler
     final receivePort = ReceivePort();
     _workerComplete = Completer();
-    _workerHandler = receivePort.listen(
-      (evt) {
-        evt as ({int id, Map<String, dynamic>? data})?;
+    _workerHandler = receivePort.listen((evt) {
+      evt as ({int id, Map<String, dynamic>? data})?;
 
-        // Killed forcefully by environment (eg. hot restart)
-        if (evt == null) {
-          _workerHandler.cancel(); // Ensure this handler is cancelled on return
-          _workerComplete.complete();
-          // Doesn't require full cleanup, because hot restart has done that
-          return;
-        }
+      // Killed forcefully by environment (eg. hot restart)
+      if (evt == null) {
+        _workerHandler.cancel(); // Ensure this handler is cancelled on return
+        _workerComplete.complete();
+        // Doesn't require full cleanup, because hot restart has done that
+        return;
+      }
 
-        final isStreamedResult = evt.data?['expectStream'] == true;
+      final isStreamedResult = evt.data?['expectStream'] == true;
 
-        // Handle errors
-        if (evt.data?['error'] case final err?) {
-          final stackTrace = evt.data!['stackTrace'];
-          if (isStreamedResult) {
-            _workerResStreamed[evt.id]?.addError(err, stackTrace);
-          } else {
-            _workerResOneShot[evt.id]!.completeError(err, stackTrace);
-          }
-          return;
-        }
-
+      // Handle errors
+      if (evt.data?['error'] case final err?) {
+        final stackTrace = evt.data!['stackTrace'];
         if (isStreamedResult) {
-          // May be `null` if cmd was streamed result, but has no way to prevent
-          // future results even after the listener has stopped
-          //
-          // See `_WorkerCmdType.hasInternalStreamSub` for info.
-          _workerResStreamed[evt.id]?.add(evt.data);
+          _workerResStreamed[evt.id]?.addError(err, stackTrace);
         } else {
-          _workerResOneShot[evt.id]!.complete(evt.data);
+          _workerResOneShot[evt.id]!.completeError(err, stackTrace);
         }
-      },
-      onDone: () => _workerComplete.complete(),
-    );
+        return;
+      }
+
+      if (isStreamedResult) {
+        // May be `null` if cmd was streamed result, but has no way to prevent
+        // future results even after the listener has stopped
+        //
+        // See `_WorkerCmdType.hasInternalStreamSub` for info.
+        _workerResStreamed[evt.id]?.add(evt.data);
+      } else {
+        _workerResOneShot[evt.id]!.complete(evt.data);
+      }
+    }, onDone: () => _workerComplete.complete());
 
     // Spawn worker isolate
     try {
@@ -228,8 +226,9 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
     }
 
     FMTCBackendAccess.internal = this;
-    FMTCBackendAccessThreadSafe.internal =
-        _ObjectBoxBackendThreadSafeImpl._(rootDirectory: this.rootDirectory);
+    FMTCBackendAccessThreadSafe.internal = _ObjectBoxBackendThreadSafeImpl._(
+      rootDirectory: this.rootDirectory,
+    );
   }
 
   Future<void> uninitialise({
@@ -297,9 +296,7 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
       (await _sendCmdOneShot(type: _CmdType.listStores))!['stores'];
 
   @override
-  Future<int?> storeGetMaxLength({
-    required String storeName,
-  }) async =>
+  Future<int?> storeGetMaxLength({required String storeName}) async =>
       (await _sendCmdOneShot(
         type: _CmdType.storeGetMaxLength,
         args: {'storeName': storeName},
@@ -309,16 +306,13 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
   Future<void> storeSetMaxLength({
     required String storeName,
     required int? newMaxLength,
-  }) =>
-      _sendCmdOneShot(
-        type: _CmdType.storeSetMaxLength,
-        args: {'storeName': storeName, 'newMaxLength': newMaxLength},
-      );
+  }) => _sendCmdOneShot(
+    type: _CmdType.storeSetMaxLength,
+    args: {'storeName': storeName, 'newMaxLength': newMaxLength},
+  );
 
   @override
-  Future<bool> storeExists({
-    required String storeName,
-  }) async =>
+  Future<bool> storeExists({required String storeName}) async =>
       (await _sendCmdOneShot(
         type: _CmdType.storeExists,
         args: {'storeName': storeName},
@@ -328,69 +322,58 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
   Future<void> createStore({
     required String storeName,
     required int? maxLength,
-  }) =>
-      _sendCmdOneShot(
-        type: _CmdType.createStore,
-        args: {'storeName': storeName, 'maxLength': maxLength},
-      );
+  }) => _sendCmdOneShot(
+    type: _CmdType.createStore,
+    args: {'storeName': storeName, 'maxLength': maxLength},
+  );
 
   @override
-  Future<void> resetStore({
-    required String storeName,
-  }) =>
-      _sendCmdOneShot(
-        type: _CmdType.resetStore,
-        args: {'storeName': storeName},
-      );
+  Future<void> resetStore({required String storeName}) => _sendCmdOneShot(
+    type: _CmdType.resetStore,
+    args: {'storeName': storeName},
+  );
 
   @override
   Future<void> renameStore({
     required String currentStoreName,
     required String newStoreName,
-  }) =>
-      _sendCmdOneShot(
-        type: _CmdType.renameStore,
-        args: {
-          'currentStoreName': currentStoreName,
-          'newStoreName': newStoreName,
-        },
-      );
+  }) => _sendCmdOneShot(
+    type: _CmdType.renameStore,
+    args: {'currentStoreName': currentStoreName, 'newStoreName': newStoreName},
+  );
 
   @override
-  Future<void> deleteStore({
-    required String storeName,
-  }) =>
-      _sendCmdOneShot(
-        type: _CmdType.deleteStore,
-        args: {'storeName': storeName},
-      );
+  Future<void> deleteStore({required String storeName}) => _sendCmdOneShot(
+    type: _CmdType.deleteStore,
+    args: {'storeName': storeName},
+  );
 
   @override
   Future<({double size, int length, int hits, int misses})> getStoreStats({
     required String storeName,
-  }) async =>
-      (await _sendCmdOneShot(
-        type: _CmdType.getStoreStats,
-        args: {'storeName': storeName},
-      ))!['stats'];
+  }) async => (await _sendCmdOneShot(
+    type: _CmdType.getStoreStats,
+    args: {'storeName': storeName},
+  ))!['stats'];
 
   @override
   Future<bool> tileExists({
     required String url,
     required ({bool includeOrExclude, List<String> storeNames}) storeNames,
-  }) async =>
-      (await _sendCmdOneShot(
-        type: _CmdType.tileExists,
-        args: {'url': url, 'storeNames': storeNames},
-      ))!['exists'];
+  }) async => (await _sendCmdOneShot(
+    type: _CmdType.tileExists,
+    args: {'url': url, 'storeNames': storeNames},
+  ))!['exists'];
 
   @override
   Future<
-      ({
-        BackendTile? tile,
-        List<String> intersectedStoreNames,
-        List<String> allStoreNames,
-      })> readTile({
+    ({
+      BackendTile? tile,
+      List<String> intersectedStoreNames,
+      List<String> allStoreNames,
+    })
+  >
+  readTile({
     required String url,
     required ({bool includeOrExclude, List<String> storeNames}) storeNames,
   }) async {
@@ -406,9 +389,7 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
   }
 
   @override
-  Future<ObjectBoxTile?> readLatestTile({
-    required String storeName,
-  }) async =>
+  Future<ObjectBoxTile?> readLatestTile({required String storeName}) async =>
       (await _sendCmdOneShot(
         type: _CmdType.readLatestTile,
         args: {'storeName': storeName},
@@ -420,31 +401,27 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
     required Uint8List bytes,
     required List<String> storeNames,
     required List<String>? writeAllNotIn,
-  }) async =>
-      (await _sendCmdOneShot(
-        type: _CmdType.writeTile,
-        args: {
-          'storeNames': storeNames,
-          'writeAllNotIn': writeAllNotIn,
-          'url': url,
-          'bytes': bytes,
-        },
-      ))!['result'];
+  }) async => (await _sendCmdOneShot(
+    type: _CmdType.writeTile,
+    args: {
+      'storeNames': storeNames,
+      'writeAllNotIn': writeAllNotIn,
+      'url': url,
+      'bytes': bytes,
+    },
+  ))!['result'];
 
   @override
   Future<bool?> deleteTile({
     required String storeName,
     required String url,
-  }) async =>
-      (await _sendCmdOneShot(
-        type: _CmdType.deleteTile,
-        args: {'storeName': storeName, 'url': url},
-      ))!['wasOrphan'];
+  }) async => (await _sendCmdOneShot(
+    type: _CmdType.deleteTile,
+    args: {'storeName': storeName, 'url': url},
+  ))!['wasOrphan'];
 
   @override
-  Future<void> incrementStoreHits({
-    required List<String> storeNames,
-  }) =>
+  Future<void> incrementStoreHits({required List<String> storeNames}) =>
       _sendCmdOneShot(
         type: _CmdType.incrementStoreHits,
         args: {'storeNames': storeNames},
@@ -453,11 +430,10 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
   @override
   Future<void> incrementStoreMisses({
     required ({bool includeOrExclude, List<String> storeNames}) storeNames,
-  }) =>
-      _sendCmdOneShot(
-        type: _CmdType.incrementStoreMisses,
-        args: {'storeNames': storeNames},
-      );
+  }) => _sendCmdOneShot(
+    type: _CmdType.incrementStoreMisses,
+    args: {'storeNames': storeNames},
+  );
 
   @override
   Future<Map<String, int>> removeOldestTilesAboveLimit({
@@ -469,11 +445,11 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
       _rotalResultCompleter = Completer<Map<String, int>>();
     }
     void sendCmdAndComplete() => _rotalResultCompleter!.complete(
-          _sendCmdOneShot(
-            type: _CmdType.removeOldestTilesAboveLimit,
-            args: {'storeNames': storeNames},
-          ).then((v) => v!['orphansCounts']),
-        );
+      _sendCmdOneShot(
+        type: _CmdType.removeOldestTilesAboveLimit,
+        args: {'storeNames': storeNames},
+      ).then((v) => v!['orphansCounts']),
+    );
 
     // If the store has changed, failing to reset the batch/queue will mean
     // tiles are removed from the wrong store
@@ -502,16 +478,13 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
   Future<int> removeTilesOlderThan({
     required String storeName,
     required DateTime expiry,
-  }) async =>
-      (await _sendCmdOneShot(
-        type: _CmdType.removeTilesOlderThan,
-        args: {'storeName': storeName, 'expiry': expiry},
-      ))!['orphansCount'];
+  }) async => (await _sendCmdOneShot(
+    type: _CmdType.removeTilesOlderThan,
+    args: {'storeName': storeName, 'expiry': expiry},
+  ))!['orphansCount'];
 
   @override
-  Future<Map<String, String>> readMetadata({
-    required String storeName,
-  }) async =>
+  Future<Map<String, String>> readMetadata({required String storeName}) async =>
       (await _sendCmdOneShot(
         type: _CmdType.readMetadata,
         args: {'storeName': storeName},
@@ -522,43 +495,37 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
     required String storeName,
     required String key,
     required String value,
-  }) =>
-      _sendCmdOneShot(
-        type: _CmdType.setBulkMetadata,
-        args: {
-          'storeName': storeName,
-          'kvs': {key: value},
-        },
-      );
+  }) => _sendCmdOneShot(
+    type: _CmdType.setBulkMetadata,
+    args: {
+      'storeName': storeName,
+      'kvs': {key: value},
+    },
+  );
 
   @override
   Future<void> setBulkMetadata({
     required String storeName,
     required Map<String, String> kvs,
-  }) =>
-      _sendCmdOneShot(
-        type: _CmdType.setBulkMetadata,
-        args: {'storeName': storeName, 'kvs': kvs},
-      );
+  }) => _sendCmdOneShot(
+    type: _CmdType.setBulkMetadata,
+    args: {'storeName': storeName, 'kvs': kvs},
+  );
 
   @override
   Future<String?> removeMetadata({
     required String storeName,
     required String key,
-  }) async =>
-      (await _sendCmdOneShot(
-        type: _CmdType.removeMetadata,
-        args: {'storeName': storeName, 'key': key},
-      ))!['removedValue'];
+  }) async => (await _sendCmdOneShot(
+    type: _CmdType.removeMetadata,
+    args: {'storeName': storeName, 'key': key},
+  ))!['removedValue'];
 
   @override
-  Future<void> resetMetadata({
-    required String storeName,
-  }) =>
-      _sendCmdOneShot(
-        type: _CmdType.resetMetadata,
-        args: {'storeName': storeName},
-      );
+  Future<void> resetMetadata({required String storeName}) => _sendCmdOneShot(
+    type: _CmdType.resetMetadata,
+    args: {'storeName': storeName},
+  );
 
   @override
   Future<List<RecoveredRegion>> listRecoverableRegions() async =>
@@ -567,23 +534,18 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
       ))!['recoverableRegions'];
 
   @override
-  Future<RecoveredRegion> getRecoverableRegion({
-    required int id,
-  }) async =>
+  Future<RecoveredRegion?> getRecoverableRegion({required int id}) async =>
       (await _sendCmdOneShot(
         type: _CmdType.getRecoverableRegion,
+        args: {'id': id},
       ))!['recoverableRegion'];
 
   @override
-  Future<void> cancelRecovery({
-    required int id,
-  }) =>
+  Future<void> cancelRecovery({required int id}) =>
       _sendCmdOneShot(type: _CmdType.cancelRecovery, args: {'id': id});
 
   @override
-  Stream<void> watchRecovery({
-    required bool triggerImmediately,
-  }) =>
+  Stream<void> watchRecovery({required bool triggerImmediately}) =>
       _sendCmdStreamed(
         type: _CmdType.watchRecovery,
         args: {'triggerImmediately': triggerImmediately},
@@ -593,14 +555,10 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
   Stream<void> watchStores({
     required List<String> storeNames,
     required bool triggerImmediately,
-  }) =>
-      _sendCmdStreamed(
-        type: _CmdType.watchStores,
-        args: {
-          'storeNames': storeNames,
-          'triggerImmediately': triggerImmediately,
-        },
-      );
+  }) => _sendCmdStreamed(
+    type: _CmdType.watchStores,
+    args: {'storeNames': storeNames, 'triggerImmediately': triggerImmediately},
+  );
 
   @override
   Future<int> exportStores({
@@ -661,16 +619,11 @@ class _ObjectBoxBackendImpl implements FMTCObjectBoxBackendInternal {
       cancelOnError: true,
     );
 
-    return (
-      storesToStates: storesToStates.future,
-      complete: complete.future,
-    );
+    return (storesToStates: storesToStates.future, complete: complete.future);
   }
 
   @override
-  Future<List<String>> listImportableStores({
-    required String path,
-  }) async {
+  Future<List<String>> listImportableStores({required String path}) async {
     await _checkImportPathType(path);
 
     return (await _sendCmdOneShot(

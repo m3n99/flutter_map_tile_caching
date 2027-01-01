@@ -4,9 +4,7 @@
 part of '../backend.dart';
 
 class _ObjectBoxBackendThreadSafeImpl implements FMTCBackendInternalThreadSafe {
-  _ObjectBoxBackendThreadSafeImpl._({
-    required this.rootDirectory,
-  });
+  _ObjectBoxBackendThreadSafeImpl._({required this.rootDirectory});
 
   @override
   String get friendlyIdentifier => 'ObjectBox';
@@ -40,12 +38,11 @@ class _ObjectBoxBackendThreadSafeImpl implements FMTCBackendInternalThreadSafe {
 
     final query = storeName == null
         ? stores.query(ObjectBoxTile_.url.equals(url)).build()
-        : (stores.query(ObjectBoxTile_.url.equals(url))
-              ..linkMany(
+        : (stores.query(ObjectBoxTile_.url.equals(url))..linkMany(
                 ObjectBoxTile_.stores,
                 ObjectBoxStore_.name.equals(storeName),
               ))
-            .build();
+              .build();
 
     final tile = query.findUnique();
 
@@ -59,13 +56,12 @@ class _ObjectBoxBackendThreadSafeImpl implements FMTCBackendInternalThreadSafe {
     required String storeName,
     required String url,
     required Uint8List bytes,
-  }) =>
-      _sharedWriteSingleTile(
-        root: expectInitialisedRoot,
-        storeNames: [storeName],
-        url: url,
-        bytes: bytes,
-      );
+  }) => _sharedWriteSingleTile(
+    root: expectInitialisedRoot,
+    storeNames: [storeName],
+    url: url,
+    bytes: bytes,
+  );
 
   @override
   void writeTiles({
@@ -80,67 +76,66 @@ class _ObjectBoxBackendThreadSafeImpl implements FMTCBackendInternalThreadSafe {
     final rootBox = _root!.box<ObjectBoxRoot>();
 
     final tilesQuery = tiles.query(ObjectBoxTile_.url.equals('')).build();
-    final storeQuery =
-        stores.query(ObjectBoxStore_.name.equals(storeName)).build();
+    final storeQuery = stores
+        .query(ObjectBoxStore_.name.equals(storeName))
+        .build();
 
     final storesToUpdate = <String, ObjectBoxStore>{};
 
-    _root!.runInTransaction(
-      TxMode.write,
-      () {
-        final rootData = rootBox.get(1)!;
-        final store = storeQuery.findUnique() ??
-            (throw StoreNotExists(storeName: storeName));
+    _root!.runInTransaction(TxMode.write, () {
+      final rootData = rootBox.get(1)!;
+      final store =
+          storeQuery.findUnique() ??
+          (throw StoreNotExists(storeName: storeName));
 
-        for (int i = 0; i <= urls.length - 1; i++) {
-          final url = urls[i];
-          final bytes = bytess[i];
+      for (int i = 0; i <= urls.length - 1; i++) {
+        final url = urls[i];
+        final bytes = bytess[i];
 
-          final existingTile =
-              (tilesQuery..param(ObjectBoxTile_.url).value = url).findUnique();
+        final existingTile = (tilesQuery..param(ObjectBoxTile_.url).value = url)
+            .findUnique();
 
-          // If tile exists in this store, just update size, otherwise
-          // length and size
-          // Also update size of all related stores
-          bool didContainAlready = false;
+        // If tile exists in this store, just update size, otherwise
+        // length and size
+        // Also update size of all related stores
+        bool didContainAlready = false;
 
-          if (existingTile != null) {
-            for (final relatedStore in existingTile.stores) {
-              if (relatedStore.name == storeName) didContainAlready = true;
+        if (existingTile != null) {
+          for (final relatedStore in existingTile.stores) {
+            if (relatedStore.name == storeName) didContainAlready = true;
 
-              storesToUpdate[relatedStore.name] =
-                  (storesToUpdate[relatedStore.name] ?? relatedStore)
-                    ..size +=
-                        -existingTile.bytes.lengthInBytes + bytes.lengthInBytes;
-            }
-
-            rootData.size +=
-                -existingTile.bytes.lengthInBytes + bytes.lengthInBytes;
-          } else {
-            rootData
-              ..length += 1
-              ..size += bytes.lengthInBytes;
+            storesToUpdate[relatedStore.name] =
+                (storesToUpdate[relatedStore.name] ?? relatedStore)
+                  ..size +=
+                      -existingTile.bytes.lengthInBytes + bytes.lengthInBytes;
           }
 
-          if (!didContainAlready || existingTile == null) {
-            storesToUpdate[storeName] = store
-              ..length += 1
-              ..size += bytes.lengthInBytes;
-          }
-
-          tiles.put(
-            ObjectBoxTile(
-              url: url,
-              lastModified: DateTime.timestamp(),
-              bytes: bytes,
-            )..stores.addAll({store, ...?existingTile?.stores}),
-          );
+          rootData.size +=
+              -existingTile.bytes.lengthInBytes + bytes.lengthInBytes;
+        } else {
+          rootData
+            ..length += 1
+            ..size += bytes.lengthInBytes;
         }
 
-        rootBox.put(rootData, mode: PutMode.update);
-        stores.putMany(storesToUpdate.values.toList(), mode: PutMode.update);
-      },
-    );
+        if (!didContainAlready || existingTile == null) {
+          storesToUpdate[storeName] = store
+            ..length += 1
+            ..size += bytes.lengthInBytes;
+        }
+
+        tiles.put(
+          ObjectBoxTile(
+            url: url,
+            lastModified: DateTime.timestamp(),
+            bytes: bytes,
+          )..stores.addAll({store, ...?existingTile?.stores}),
+        );
+      }
+
+      rootBox.put(rootData, mode: PutMode.update);
+      stores.putMany(storesToUpdate.values.toList(), mode: PutMode.update);
+    });
 
     tilesQuery.close();
     storeQuery.close();
@@ -159,13 +154,15 @@ class _ObjectBoxBackendThreadSafeImpl implements FMTCBackendInternalThreadSafe {
       final recoveryRegion = ObjectBoxRecoveryRegion.fromRegion(region: region);
 
       if (region case final MultiRegion region) {
-        recoveryRegion.multiLinkedRegions
-            .addAll(region.regions.map(recursiveWriteRecoveryRegions));
+        recoveryRegion.multiLinkedRegions.addAll(
+          region.regions.map(recursiveWriteRecoveryRegions),
+        );
       }
 
-      _root!
-          .box<ObjectBoxRecoveryRegion>()
-          .put(recoveryRegion, mode: PutMode.insert);
+      _root!.box<ObjectBoxRecoveryRegion>().put(
+        recoveryRegion,
+        mode: PutMode.insert,
+      );
 
       return recoveryRegion;
     }
@@ -173,23 +170,20 @@ class _ObjectBoxBackendThreadSafeImpl implements FMTCBackendInternalThreadSafe {
     _root!.runInTransaction(
       TxMode.write,
       () => _root!.box<ObjectBoxRecovery>().put(
-            ObjectBoxRecovery.fromRegion(
-              refId: id,
-              storeName: storeName,
-              region: region,
-              endTile: region.end ?? (region.start - 1 + tilesCount),
-              target: recursiveWriteRecoveryRegions(region.originalRegion),
-            ),
-            mode: PutMode.insert,
-          ),
+        ObjectBoxRecovery.fromRegion(
+          refId: id,
+          storeName: storeName,
+          region: region,
+          endTile: region.end ?? (region.start - 1 + tilesCount),
+          target: recursiveWriteRecoveryRegions(region.originalRegion),
+        ),
+        mode: PutMode.insert,
+      ),
     );
   }
 
   @override
-  void updateRecovery({
-    required int id,
-    required int newStartTile,
-  }) {
+  void updateRecovery({required int id, required int newStartTile}) {
     expectInitialisedRoot;
 
     final existingRecoveryQuery = _root!
@@ -197,15 +191,12 @@ class _ObjectBoxBackendThreadSafeImpl implements FMTCBackendInternalThreadSafe {
         .query(ObjectBoxRecovery_.refId.equals(id))
         .build();
 
-    _root!.runInTransaction(
-      TxMode.write,
-      () {
-        _root!.box<ObjectBoxRecovery>().put(
-              existingRecoveryQuery.findUnique()!..startTile = newStartTile,
-              mode: PutMode.update,
-            );
-      },
-    );
+    _root!.runInTransaction(TxMode.write, () {
+      _root!.box<ObjectBoxRecovery>().put(
+        existingRecoveryQuery.findUnique()!..startTile = newStartTile,
+        mode: PutMode.update,
+      );
+    });
 
     existingRecoveryQuery.close();
   }

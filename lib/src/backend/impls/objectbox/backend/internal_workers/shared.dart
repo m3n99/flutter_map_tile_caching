@@ -7,8 +7,9 @@ List<String> _resolveReadableStoresFormat(
   ({bool includeOrExclude, List<String> storeNames}) readableStores, {
   required Store root,
 }) {
-  final availableStoreNames =
-      root.box<ObjectBoxStore>().getAll().map((e) => e.name);
+  final availableStoreNames = root.box<ObjectBoxStore>().getAll().map(
+    (e) => e.name,
+  );
 
   if (!readableStores.includeOrExclude) {
     return availableStoreNames
@@ -56,87 +57,78 @@ Map<String, bool> _sharedWriteSingleTile({
   if (compiledStoreNames.isEmpty) return const {};
 
   final tilesQuery = tiles.query(ObjectBoxTile_.url.equals(url)).build();
-  final storeQuery =
-      storesBox.query(ObjectBoxStore_.name.oneOf(compiledStoreNames)).build();
+  final storeQuery = storesBox
+      .query(ObjectBoxStore_.name.oneOf(compiledStoreNames))
+      .build();
 
   final storesToUpdate = <String, ObjectBoxStore>{};
 
   final result = {for (final storeName in compiledStoreNames) storeName: false};
 
-  root.runInTransaction(
-    TxMode.write,
-    () {
-      final existingTile = tilesQuery.findUnique();
-      final stores = storeQuery.find(); // Assumed not empty
+  root.runInTransaction(TxMode.write, () {
+    final existingTile = tilesQuery.findUnique();
+    final stores = storeQuery.find(); // Assumed not empty
 
-      if (existingTile != null) {
-        // If tile exists in this store, just update size, otherwise
-        // length and size
-        // Also update size of all related stores
-        final didContainAlready = <String>{};
+    if (existingTile != null) {
+      // If tile exists in this store, just update size, otherwise
+      // length and size
+      // Also update size of all related stores
+      final didContainAlready = <String>{};
 
-        for (final relatedStore in existingTile.stores) {
-          didContainAlready
-              .addAll(compiledStoreNames.where((s) => s == relatedStore.name));
-
-          storesToUpdate[relatedStore.name] =
-              (storesToUpdate[relatedStore.name] ?? relatedStore)
-                ..size +=
-                    -existingTile.bytes.lengthInBytes + bytes.lengthInBytes;
-        }
-
-        rootBox.put(
-          rootBox.get(1)!
-            ..size += -existingTile.bytes.lengthInBytes + bytes.lengthInBytes,
-          mode: PutMode.update,
+      for (final relatedStore in existingTile.stores) {
+        didContainAlready.addAll(
+          compiledStoreNames.where((s) => s == relatedStore.name),
         );
 
-        storesToUpdate.addEntries(
-          stores.whereNot((s) => didContainAlready.contains(s.name)).map(
-            (s) {
-              result[s.name] = true;
-              return MapEntry(
-                s.name,
-                s
-                  ..length += 1
-                  ..size += bytes.lengthInBytes,
-              );
-            },
-          ),
-        );
-      } else {
-        rootBox.put(
-          rootBox.get(1)!
-            ..length += 1
-            ..size += bytes.lengthInBytes,
-          mode: PutMode.update,
-        );
-
-        storesToUpdate.addEntries(
-          stores.map(
-            (s) {
-              result[s.name] = true;
-              return MapEntry(
-                s.name,
-                s
-                  ..length += 1
-                  ..size += bytes.lengthInBytes,
-              );
-            },
-          ),
-        );
+        storesToUpdate[relatedStore.name] =
+            (storesToUpdate[relatedStore.name] ?? relatedStore)
+              ..size += -existingTile.bytes.lengthInBytes + bytes.lengthInBytes;
       }
 
-      tiles.put(
-        ObjectBoxTile(
-          url: url,
-          lastModified: DateTime.timestamp(),
-          bytes: bytes,
-        )..stores.addAll({...stores, ...?existingTile?.stores}),
+      rootBox.put(
+        rootBox.get(1)!
+          ..size += -existingTile.bytes.lengthInBytes + bytes.lengthInBytes,
+        mode: PutMode.update,
       );
-      storesBox.putMany(storesToUpdate.values.toList(), mode: PutMode.update);
-    },
-  );
+
+      storesToUpdate.addEntries(
+        stores.whereNot((s) => didContainAlready.contains(s.name)).map((s) {
+          result[s.name] = true;
+          return MapEntry(
+            s.name,
+            s
+              ..length += 1
+              ..size += bytes.lengthInBytes,
+          );
+        }),
+      );
+    } else {
+      rootBox.put(
+        rootBox.get(1)!
+          ..length += 1
+          ..size += bytes.lengthInBytes,
+        mode: PutMode.update,
+      );
+
+      storesToUpdate.addEntries(
+        stores.map((s) {
+          result[s.name] = true;
+          return MapEntry(
+            s.name,
+            s
+              ..length += 1
+              ..size += bytes.lengthInBytes,
+          );
+        }),
+      );
+    }
+
+    tiles.put(
+      ObjectBoxTile(url: url, lastModified: DateTime.timestamp(), bytes: bytes)
+        ..stores.addAll({...stores, ...?existingTile?.stores}),
+    );
+    storesBox.putMany(storesToUpdate.values.toList(), mode: PutMode.update);
+  });
 
   tilesQuery.close();
   storeQuery.close();

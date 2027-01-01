@@ -45,16 +45,15 @@ class MultiRegion extends BaseRegion {
     int start = 1,
     int? end,
     Crs crs = const Epsg3857(),
-  }) =>
-      DownloadableRegion._(
-        this,
-        minZoom: minZoom,
-        maxZoom: maxZoom,
-        options: options,
-        start: start,
-        end: end,
-        crs: crs,
-      );
+  }) => DownloadableRegion._(
+    this,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    options: options,
+    start: start,
+    end: end,
+    crs: crs,
+  );
 
   /// [MultiRegion]s do not support [toOutline], as it would not be useful,
   /// and it is out of scope to implement a convex-hull for no real purpose

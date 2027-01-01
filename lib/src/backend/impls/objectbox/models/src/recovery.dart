@@ -32,11 +32,11 @@ class ObjectBoxRecovery {
     required this.endTile,
     required DownloadableRegion region,
     required ObjectBoxRecoveryRegion target,
-  })  : creationTime = DateTime.timestamp(),
-        minZoom = region.minZoom,
-        maxZoom = region.maxZoom,
-        startTile = region.start,
-        region = ToOne(target: target);
+  }) : creationTime = DateTime.timestamp(),
+       minZoom = region.minZoom,
+       maxZoom = region.maxZoom,
+       startTile = region.start,
+       region = ToOne(target: target);
 
   /// ObjectBox ID
   ///
@@ -78,13 +78,13 @@ class ObjectBoxRecovery {
 
   /// Convert this object into a [RecoveredRegion]
   RecoveredRegion toRegion() => RecoveredRegion(
-        id: refId,
-        storeName: storeName,
-        time: creationTime,
-        minZoom: minZoom,
-        maxZoom: maxZoom,
-        start: startTile,
-        end: endTile,
-        region: region.target!.toRegion(),
-      );
+    id: refId,
+    storeName: storeName,
+    time: creationTime,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    start: startTile,
+    end: endTile,
+    region: region.target!.toRegion(),
+  );
 }

@@ -62,30 +62,29 @@ class RecoveredRegion<R extends BaseRegion> {
   /// Throws if uncastable.
   @optionalTypeArgs
   RecoveredRegion<N> cast<N extends BaseRegion>() => RecoveredRegion(
-        region: region as N,
-        id: id,
-        minZoom: minZoom,
-        maxZoom: maxZoom,
-        start: start,
-        end: end,
-        storeName: storeName,
-        time: time,
-      );
+    region: region as N,
+    id: id,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    start: start,
+    end: end,
+    storeName: storeName,
+    time: time,
+  );
 
   /// Convert this region into a [DownloadableRegion]
   DownloadableRegion toDownloadable(
     TileLayer options, {
     Crs crs = const Epsg3857(),
-  }) =>
-      DownloadableRegion._(
-        region,
-        minZoom: minZoom,
-        maxZoom: maxZoom,
-        options: options,
-        start: start,
-        end: end,
-        crs: crs,
-      );
+  }) => DownloadableRegion._(
+    region,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    options: options,
+    start: start,
+    end: end,
+    crs: crs,
+  );
 
   @override
   bool operator ==(Object other) =>

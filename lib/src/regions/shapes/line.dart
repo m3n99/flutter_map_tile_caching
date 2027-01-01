@@ -38,10 +38,12 @@ class LineRegion extends BaseRegion {
       final np = line[i + 1];
 
       final bearing = dist.bearing(cp, np);
-      final clockwiseRotation =
-          (90 + bearing) > 360 ? 360 - (90 + bearing) : (90 + bearing);
-      final anticlockwiseRotation =
-          (bearing - 90) < 0 ? 360 + (bearing - 90) : (bearing - 90);
+      final clockwiseRotation = (90 + bearing) > 360
+          ? 360 - (90 + bearing)
+          : (90 + bearing);
+      final anticlockwiseRotation = (bearing - 90) < 0
+          ? 360 + (bearing - 90)
+          : (bearing - 90);
 
       final tr = dist.offset(cp, rad, clockwiseRotation); // Top right
       final br = dist.offset(np, rad, clockwiseRotation); // Bottom right
@@ -71,16 +73,15 @@ class LineRegion extends BaseRegion {
     int start = 1,
     int? end,
     Crs crs = const Epsg3857(),
-  }) =>
-      DownloadableRegion._(
-        this,
-        minZoom: minZoom,
-        maxZoom: maxZoom,
-        options: options,
-        start: start,
-        end: end,
-        crs: crs,
-      );
+  }) => DownloadableRegion._(
+    this,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    options: options,
+    start: start,
+    end: end,
+    crs: crs,
+  );
 
   /// Flattens the result of [toOutlines] - its documentation is quoted below
   ///

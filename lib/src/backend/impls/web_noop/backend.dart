@@ -40,8 +40,7 @@ final class FMTCObjectBoxBackend implements FMTCBackend {
     String? macosApplicationGroup,
     RootIsolateToken? rootIsolateToken,
     @visibleForTesting bool useInMemoryDatabase = false,
-  }) =>
-      throw UnsupportedError(_noopMessage);
+  }) => throw UnsupportedError(_noopMessage);
 
   /// {@macro fmtc.backend.uninitialise}
   ///
@@ -54,6 +53,5 @@ final class FMTCObjectBoxBackend implements FMTCBackend {
   Future<void> uninitialise({
     bool deleteRoot = false,
     bool immediate = false,
-  }) =>
-      throw UnsupportedError(_noopMessage);
+  }) => throw UnsupportedError(_noopMessage);
 }

@@ -8,7 +8,6 @@
 
 import 'dart:typed_data';
 
-import 'package:flat_buffers/flat_buffers.dart' as fb;
 import 'package:objectbox/internal.dart'
     as obx_int; // generated code can access "internal" functionality
 import 'package:objectbox/objectbox.dart' as obx;
@@ -403,7 +402,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
       setId: (ObjectBoxRecovery object, int id) {
         object.id = id;
       },
-      objectToFB: (ObjectBoxRecovery object, fb.Builder fbb) {
+      objectToFB: (ObjectBoxRecovery object, obx_int.Builder fbb) {
         final storeNameOffset = fbb.writeString(object.storeName);
         fbb.startTable(23);
         fbb.addInt64(0, object.id);
@@ -419,45 +418,51 @@ obx_int.ModelDefinition getObjectBoxModel() {
         return object.id;
       },
       objectFromFB: (obx.Store store, ByteData fbData) {
-        final buffer = fb.BufferContext(fbData);
+        final buffer = obx_int.BufferContext(fbData);
         final rootOffset = buffer.derefObject(0);
-        final refIdParam = const fb.Int64Reader().vTableGet(
+        final refIdParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           6,
           0,
         );
-        final storeNameParam = const fb.StringReader(asciiOptimization: true)
-            .vTableGet(buffer, rootOffset, 8, '');
+        final storeNameParam = const obx_int.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 8, '');
         final creationTimeParam = DateTime.fromMillisecondsSinceEpoch(
-          const fb.Int64Reader().vTableGet(buffer, rootOffset, 10, 0),
+          const obx_int.Int64Reader().vTableGet(buffer, rootOffset, 10, 0),
         );
-        final minZoomParam = const fb.Int64Reader().vTableGet(
+        final minZoomParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           12,
           0,
         );
-        final maxZoomParam = const fb.Int64Reader().vTableGet(
+        final maxZoomParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           14,
           0,
         );
-        final startTileParam = const fb.Int64Reader().vTableGet(
+        final startTileParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           16,
           0,
         );
-        final endTileParam = const fb.Int64Reader().vTableGet(
+        final endTileParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           18,
           0,
         );
         final regionParam = obx.ToOne<ObjectBoxRecoveryRegion>(
-          targetId: const fb.Int64Reader().vTableGet(buffer, rootOffset, 46, 0),
+          targetId: const obx_int.Int64Reader().vTableGet(
+            buffer,
+            rootOffset,
+            46,
+            0,
+          ),
         );
         final object = ObjectBoxRecovery(
           refId: refIdParam,
@@ -468,7 +473,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
           startTile: startTileParam,
           endTile: endTileParam,
           region: regionParam,
-        )..id = const fb.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
+        )..id = const obx_int.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
         object.region.attach(store);
         return object;
       },
@@ -484,7 +489,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
       setId: (ObjectBoxStore object, int id) {
         object.id = id;
       },
-      objectToFB: (ObjectBoxStore object, fb.Builder fbb) {
+      objectToFB: (ObjectBoxStore object, obx_int.Builder fbb) {
         final nameOffset = fbb.writeString(object.name);
         final metadataJsonOffset = fbb.writeString(object.metadataJson);
         fbb.startTable(9);
@@ -500,41 +505,43 @@ obx_int.ModelDefinition getObjectBoxModel() {
         return object.id;
       },
       objectFromFB: (obx.Store store, ByteData fbData) {
-        final buffer = fb.BufferContext(fbData);
+        final buffer = obx_int.BufferContext(fbData);
         final rootOffset = buffer.derefObject(0);
-        final nameParam = const fb.StringReader(asciiOptimization: true)
-            .vTableGet(buffer, rootOffset, 6, '');
-        final maxLengthParam = const fb.Int64Reader().vTableGetNullable(
+        final nameParam = const obx_int.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 6, '');
+        final maxLengthParam = const obx_int.Int64Reader().vTableGetNullable(
           buffer,
           rootOffset,
           18,
         );
-        final lengthParam = const fb.Int64Reader().vTableGet(
+        final lengthParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           8,
           0,
         );
-        final sizeParam = const fb.Int64Reader().vTableGet(
+        final sizeParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           10,
           0,
         );
-        final hitsParam = const fb.Int64Reader().vTableGet(
+        final hitsParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           12,
           0,
         );
-        final missesParam = const fb.Int64Reader().vTableGet(
+        final missesParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           14,
           0,
         );
-        final metadataJsonParam = const fb.StringReader(asciiOptimization: true)
-            .vTableGet(buffer, rootOffset, 16, '');
+        final metadataJsonParam = const obx_int.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 16, '');
         final object = ObjectBoxStore(
           name: nameParam,
           maxLength: maxLengthParam,
@@ -543,7 +550,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
           hits: hitsParam,
           misses: missesParam,
           metadataJson: metadataJsonParam,
-        )..id = const fb.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
+        )..id = const obx_int.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
         obx_int.InternalToManyAccess.setRelInfo<ObjectBoxStore>(
           object.tiles,
           store,
@@ -562,7 +569,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
       setId: (ObjectBoxTile object, int id) {
         object.id = id;
       },
-      objectToFB: (ObjectBoxTile object, fb.Builder fbb) {
+      objectToFB: (ObjectBoxTile object, obx_int.Builder fbb) {
         final urlOffset = fbb.writeString(object.url);
         final bytesOffset = fbb.writeListInt8(object.bytes);
         fbb.startTable(5);
@@ -574,21 +581,24 @@ obx_int.ModelDefinition getObjectBoxModel() {
         return object.id;
       },
       objectFromFB: (obx.Store store, ByteData fbData) {
-        final buffer = fb.BufferContext(fbData);
+        final buffer = obx_int.BufferContext(fbData);
         final rootOffset = buffer.derefObject(0);
-        final urlParam = const fb.StringReader(asciiOptimization: true)
-            .vTableGet(buffer, rootOffset, 6, '');
-        final bytesParam = const fb.Uint8ListReader(
-          lazy: false,
-        ).vTableGet(buffer, rootOffset, 8, Uint8List(0)) as Uint8List;
+        final urlParam = const obx_int.StringReader(
+          asciiOptimization: true,
+        ).vTableGet(buffer, rootOffset, 6, '');
+        final bytesParam =
+            const obx_int.Uint8ListReader(
+                  lazy: false,
+                ).vTableGet(buffer, rootOffset, 8, Uint8List(0))
+                as Uint8List;
         final lastModifiedParam = DateTime.fromMillisecondsSinceEpoch(
-          const fb.Int64Reader().vTableGet(buffer, rootOffset, 10, 0),
+          const obx_int.Int64Reader().vTableGet(buffer, rootOffset, 10, 0),
         );
         final object = ObjectBoxTile(
           url: urlParam,
           bytes: bytesParam,
           lastModified: lastModifiedParam,
-        )..id = const fb.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
+        )..id = const obx_int.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
         obx_int.InternalToManyAccess.setRelInfo<ObjectBoxTile>(
           object.stores,
           store,
@@ -605,7 +615,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
       setId: (ObjectBoxRoot object, int id) {
         object.id = id;
       },
-      objectToFB: (ObjectBoxRoot object, fb.Builder fbb) {
+      objectToFB: (ObjectBoxRoot object, obx_int.Builder fbb) {
         fbb.startTable(4);
         fbb.addInt64(0, object.id);
         fbb.addInt64(1, object.length);
@@ -614,22 +624,24 @@ obx_int.ModelDefinition getObjectBoxModel() {
         return object.id;
       },
       objectFromFB: (obx.Store store, ByteData fbData) {
-        final buffer = fb.BufferContext(fbData);
+        final buffer = obx_int.BufferContext(fbData);
         final rootOffset = buffer.derefObject(0);
-        final lengthParam = const fb.Int64Reader().vTableGet(
+        final lengthParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           6,
           0,
         );
-        final sizeParam = const fb.Int64Reader().vTableGet(
+        final sizeParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           8,
           0,
         );
-        final object = ObjectBoxRoot(length: lengthParam, size: sizeParam)
-          ..id = const fb.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
+        final object = ObjectBoxRoot(
+          length: lengthParam,
+          size: sizeParam,
+        )..id = const obx_int.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
 
         return object;
       },
@@ -645,7 +657,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
       setId: (ObjectBoxRecoveryRegion object, int id) {
         object.id = id;
       },
-      objectToFB: (ObjectBoxRecoveryRegion object, fb.Builder fbb) {
+      objectToFB: (ObjectBoxRecoveryRegion object, obx_int.Builder fbb) {
         final lineLatsOffset = object.lineLats == null
             ? null
             : fbb.writeListFloat64(object.lineLats!);
@@ -677,68 +689,59 @@ obx_int.ModelDefinition getObjectBoxModel() {
         return object.id;
       },
       objectFromFB: (obx.Store store, ByteData fbData) {
-        final buffer = fb.BufferContext(fbData);
+        final buffer = obx_int.BufferContext(fbData);
         final rootOffset = buffer.derefObject(0);
-        final typeIdParam = const fb.Int64Reader().vTableGet(
+        final typeIdParam = const obx_int.Int64Reader().vTableGet(
           buffer,
           rootOffset,
           6,
           0,
         );
-        final rectNwLatParam = const fb.Float64Reader().vTableGetNullable(
+        final rectNwLatParam = const obx_int.Float64Reader().vTableGetNullable(
           buffer,
           rootOffset,
           8,
         );
-        final rectNwLngParam = const fb.Float64Reader().vTableGetNullable(
+        final rectNwLngParam = const obx_int.Float64Reader().vTableGetNullable(
           buffer,
           rootOffset,
           10,
         );
-        final rectSeLatParam = const fb.Float64Reader().vTableGetNullable(
+        final rectSeLatParam = const obx_int.Float64Reader().vTableGetNullable(
           buffer,
           rootOffset,
           12,
         );
-        final rectSeLngParam = const fb.Float64Reader().vTableGetNullable(
+        final rectSeLngParam = const obx_int.Float64Reader().vTableGetNullable(
           buffer,
           rootOffset,
           14,
         );
-        final circleCenterLatParam = const fb.Float64Reader().vTableGetNullable(
-          buffer,
-          rootOffset,
-          16,
-        );
-        final circleCenterLngParam = const fb.Float64Reader().vTableGetNullable(
-          buffer,
-          rootOffset,
-          18,
-        );
-        final circleRadiusParam = const fb.Float64Reader().vTableGetNullable(
-          buffer,
-          rootOffset,
-          20,
-        );
-        final lineLatsParam = const fb.ListReader<double>(
-          fb.Float64Reader(),
+        final circleCenterLatParam = const obx_int.Float64Reader()
+            .vTableGetNullable(buffer, rootOffset, 16);
+        final circleCenterLngParam = const obx_int.Float64Reader()
+            .vTableGetNullable(buffer, rootOffset, 18);
+        final circleRadiusParam = const obx_int.Float64Reader()
+            .vTableGetNullable(buffer, rootOffset, 20);
+        final lineLatsParam = const obx_int.ListReader<double>(
+          obx_int.Float64Reader(),
           lazy: false,
         ).vTableGetNullable(buffer, rootOffset, 22);
-        final lineLngsParam = const fb.ListReader<double>(
-          fb.Float64Reader(),
+        final lineLngsParam = const obx_int.ListReader<double>(
+          obx_int.Float64Reader(),
           lazy: false,
         ).vTableGetNullable(buffer, rootOffset, 24);
-        final lineRadiusParam = const fb.Float64Reader().vTableGetNullable(
+        final lineRadiusParam = const obx_int.Float64Reader().vTableGetNullable(
           buffer,
           rootOffset,
           26,
         );
-        final customPolygonLatsParam = const fb.ListReader<double>(
-          fb.Float64Reader(),
+        final customPolygonLatsParam = const obx_int.ListReader<double>(
+          obx_int.Float64Reader(),
           lazy: false,
         ).vTableGetNullable(buffer, rootOffset, 28);
-        final customPolygonLngsParam = const fb.ListReader<double>(
-          fb.Float64Reader(),
+        final customPolygonLngsParam = const obx_int.ListReader<double>(
+          obx_int.Float64Reader(),
           lazy: false,
         ).vTableGetNullable(buffer, rootOffset, 30);
         final multiLinkedRegionsParam = obx.ToMany<ObjectBoxRecoveryRegion>();
@@ -757,7 +760,7 @@ obx_int.ModelDefinition getObjectBoxModel() {
           customPolygonLats: customPolygonLatsParam,
           customPolygonLngs: customPolygonLngsParam,
           multiLinkedRegions: multiLinkedRegionsParam,
-        )..id = const fb.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
+        )..id = const obx_int.Int64Reader().vTableGet(buffer, rootOffset, 4, 0);
         obx_int.InternalToManyAccess.setRelInfo<ObjectBoxRecoveryRegion>(
           object.multiLinkedRegions,
           store,

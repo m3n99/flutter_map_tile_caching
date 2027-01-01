@@ -82,11 +82,9 @@ class RootExternal {
   /// The specified stores must contain at least one tile.
   ///
   /// Returns the number of exported tiles.
-  Future<int> export({
-    required List<String> storeNames,
-  }) =>
-      FMTCBackendAccess.internal
-          .exportStores(storeNames: storeNames, path: pathToArchive);
+  Future<int> export({required List<String> storeNames}) => FMTCBackendAccess
+      .internal
+      .exportStores(storeNames: storeNames, path: pathToArchive);
 
   /// Imports specified stores and all necessary tiles into the current root
   /// from [pathToArchive]
@@ -107,12 +105,11 @@ class RootExternal {
   ImportResult import({
     List<String>? storeNames,
     ImportConflictStrategy strategy = ImportConflictStrategy.rename,
-  }) =>
-      FMTCBackendAccess.internal.importStores(
-        path: pathToArchive,
-        storeNames: storeNames,
-        strategy: strategy,
-      );
+  }) => FMTCBackendAccess.internal.importStores(
+    path: pathToArchive,
+    storeNames: storeNames,
+    strategy: strategy,
+  );
 
   /// List the available store names within the archive at [pathToArchive]
   ///
@@ -146,5 +143,5 @@ enum ImportConflictStrategy {
   ///
   /// All tiles are retained. In the event of a conflict between two tiles, only
   /// the one modified most recently is retained.
-  merge;
+  merge,
 }

@@ -22,8 +22,9 @@ Future<Uint8List> _internalTileBrowser({
   void registerMiss() {
     currentTLIR?.hitOrMiss = false;
     if (provider.recordHitsAndMisses) {
-      FMTCBackendAccess.internal
-          .incrementStoreMisses(storeNames: compiledReadableStores);
+      FMTCBackendAccess.internal.incrementStoreMisses(
+        storeNames: compiledReadableStores,
+      );
     }
   }
 
@@ -45,14 +46,16 @@ Future<Uint8List> _internalTileBrowser({
     storeNames: compiledReadableStores,
   );
 
-  currentTLIR?.cacheFetchDuration =
-      DateTime.now().difference(cacheFetchStartTime);
+  currentTLIR?.cacheFetchDuration = DateTime.now().difference(
+    cacheFetchStartTime,
+  );
 
   if (allExistingStores.isNotEmpty) {
     currentTLIR?.existingStores = allExistingStores;
   }
 
-  final tileRetrievableFromOtherStoresAsFallback = existingTile != null &&
+  final tileRetrievableFromOtherStoresAsFallback =
+      existingTile != null &&
       provider.useOtherStoresAsFallbackOnly &&
       provider.stores.keys
           .toSet()
@@ -68,7 +71,8 @@ Future<Uint8List> _internalTileBrowser({
   if (existingTile != null) bytes = existingTile.bytes;
 
   // If there is a cached tile that's in date available, use it
-  final needsUpdating = existingTile != null &&
+  final needsUpdating =
+      existingTile != null &&
       (provider.loadingStrategy == BrowseLoadingStrategy.onlineFirst ||
           (provider.cachedValidDuration != Duration.zero &&
               DateTime.timestamp().millisecondsSinceEpoch -
@@ -117,8 +121,10 @@ Future<Uint8List> _internalTileBrowser({
         'Faked `SocketException` due to `fakeNetworkDisconnect` flag set',
       );
     }
-    response = await provider.httpClient
-        .get(Uri.parse(networkUrl), headers: provider.headers);
+    response = await provider.httpClient.get(
+      Uri.parse(networkUrl),
+      headers: provider.headers,
+    );
   } catch (e) {
     if (existingTile != null) {
       currentTLIR?.resultPath =
@@ -138,8 +144,9 @@ Future<Uint8List> _internalTileBrowser({
     );
   }
 
-  currentTLIR?.networkFetchDuration =
-      DateTime.now().difference(networkFetchStartTime);
+  currentTLIR?.networkFetchDuration = DateTime.now().difference(
+    networkFetchStartTime,
+  );
 
   // Check whether the network response is not 200 OK
   if (response.statusCode != 200) {
@@ -165,14 +172,12 @@ Future<Uint8List> _internalTileBrowser({
     late final Object? isValidImageData;
 
     try {
-      isValidImageData = (await (await instantiateImageCodec(
+      isValidImageData =
+          (await (await instantiateImageCodec(
                 response.bodyBytes,
                 targetWidth: 8,
                 targetHeight: 8,
-              ))
-                      .getNextFrame())
-                  .image
-                  .width >
+              )).getNextFrame()).image.width >
               0
           ? null
           : Exception('Image was decodable, but had a width of 0');
@@ -210,8 +215,9 @@ Future<Uint8List> _internalTileBrowser({
         (e) => switch (e.value) {
           null => false,
           BrowseStoreStrategy.read => false,
-          BrowseStoreStrategy.readUpdate =>
-            intersectedExistingStores.contains(e.key),
+          BrowseStoreStrategy.readUpdate => intersectedExistingStores.contains(
+            e.key,
+          ),
           BrowseStoreStrategy.readUpdateCreate => true,
         },
       )
@@ -221,8 +227,9 @@ Future<Uint8List> _internalTileBrowser({
       (provider.otherStoresStrategy == BrowseStoreStrategy.readUpdate &&
                   existingTile != null
               ? writeTileToSpecified.followedBy(
-                  intersectedExistingStores
-                      .whereNot((e) => provider.stores.containsKey(e)),
+                  intersectedExistingStores.whereNot(
+                    (e) => provider.stores.containsKey(e),
+                  ),
                 )
               : writeTileToSpecified)
           .toSet()
@@ -235,8 +242,8 @@ Future<Uint8List> _internalTileBrowser({
       storeNames: writeTileToIntermediate,
       writeAllNotIn:
           provider.otherStoresStrategy == BrowseStoreStrategy.readUpdateCreate
-              ? provider.stores.keys.toList(growable: false)
-              : null,
+          ? provider.stores.keys.toList(growable: false)
+          : null,
       url: matcherUrl,
       bytes: response.bodyBytes,
     );
@@ -244,8 +251,9 @@ Future<Uint8List> _internalTileBrowser({
 
     unawaited(
       writeOp.then((result) {
-        final createdIn =
-            result.entries.where((e) => e.value).map((e) => e.key);
+        final createdIn = result.entries
+            .where((e) => e.value)
+            .map((e) => e.key);
 
         // Clear out old tiles if the maximum store length has been exceeded
         // We only need to even attempt this if the number of tiles has changed

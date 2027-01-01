@@ -18,6 +18,12 @@ Many thanks to my sponsors, no matter how much or how little they donated. Spons
 
 # Changelog
 
+## [10.3.1] - 2027/01/01
+
+* Removed the example application, as its deeply nested paths exceeded the Windows path length limit and broke `pub get` when FMTC was used as a git dependency
+* Regenerated the ObjectBox code for v6.0.0-rc.2 (now the minimum version), as the previous code did not compile against it
+* Fixed bug where `RootRecovery.getRecoverableRegion` always threw an error
+
 ## [10.3.0] - 2026/11/16
 
 * Upgraded ObjectBox to v6 (release candidate), which adds Swift Package Manager support on iOS/macOS, so apps no longer need CocoaPods for FMTC

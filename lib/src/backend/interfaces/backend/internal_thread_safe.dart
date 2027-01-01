@@ -49,10 +49,7 @@ abstract interface class FMTCBackendInternalThreadSafe {
   ///
   /// If [storeName] is specified, the tile will be limited to the specified
   /// store - if it exists in another store, it will not be returned.
-  FutureOr<BackendTile?> readTile({
-    required String url,
-    String? storeName,
-  });
+  FutureOr<BackendTile?> readTile({required String url, String? storeName});
 
   /// Create or update a tile (given a [url] and its [bytes]) in the specified
   /// store
@@ -83,8 +80,5 @@ abstract interface class FMTCBackendInternalThreadSafe {
 
   /// Update the specified recovery entity with the new [RecoveredRegion.start]
   /// (equivalent)
-  FutureOr<void> updateRecovery({
-    required int id,
-    required int newStartTile,
-  });
+  FutureOr<void> updateRecovery({required int id, required int newStartTile});
 }

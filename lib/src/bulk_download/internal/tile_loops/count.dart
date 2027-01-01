@@ -35,9 +35,11 @@ class TileCounters {
 
     var tileCount = 0;
 
-    for (double zoomLvl = region.minZoom.toDouble();
-        zoomLvl <= region.maxZoom;
-        zoomLvl++) {
+    for (
+      double zoomLvl = region.minZoom.toDouble();
+      zoomLvl <= region.maxZoom;
+      zoomLvl++
+    ) {
       final scaleLvl = region.crs.scale(zoomLvl);
 
       final nw = region.crs.latLngToXY(northWest, scaleLvl);
@@ -66,13 +68,17 @@ class TileCounters {
       0,
     );
 
-    for (double zoomLvl = region.minZoom.toDouble();
-        zoomLvl <= region.maxZoom;
-        zoomLvl++) {
+    for (
+      double zoomLvl = region.minZoom.toDouble();
+      zoomLvl <= region.maxZoom;
+      zoomLvl++
+    ) {
       final scaleLvl = region.crs.scale(zoomLvl);
 
-      final (_, rawCenterY) =
-          region.crs.latLngToXY(region.originalRegion.center, scaleLvl);
+      final (_, rawCenterY) = region.crs.latLngToXY(
+        region.originalRegion.center,
+        scaleLvl,
+      );
       final centerY = (rawCenterY / region.options.tileDimension).floor();
 
       final (_, rawEdgeY) = region.crs.latLngToXY(edgeTile, scaleLvl);
@@ -143,9 +149,11 @@ class TileCounters {
 
     int tileCount = 0;
 
-    for (double zoomLvl = region.minZoom.toDouble();
-        zoomLvl <= region.maxZoom;
-        zoomLvl++) {
+    for (
+      double zoomLvl = region.minZoom.toDouble();
+      zoomLvl <= region.maxZoom;
+      zoomLvl++
+    ) {
       final scaleLvl = region.crs.scale(zoomLvl);
 
       final generatedTiles = <int>[];
@@ -177,27 +185,32 @@ class TileCounters {
                 .floor();
         final rotatedRectangleNE =
             (region.crs.latLngToXY(rotatedRectangle.topRight, scaleLvl) /
-                        region.options.tileDimension)
-                    .ceil() -
-                (1, 0);
+                    region.options.tileDimension)
+                .ceil() -
+            (1, 0);
         final rotatedRectangleSW =
             (region.crs.latLngToXY(rotatedRectangle.bottomLeft, scaleLvl) /
-                        region.options.tileDimension)
-                    .ceil() -
-                (0, 1);
+                    region.options.tileDimension)
+                .ceil() -
+            (0, 1);
         final rotatedRectangleSE =
             (region.crs.latLngToXY(rotatedRectangle.bottomRight, scaleLvl) /
-                        region.options.tileDimension)
-                    .ceil() -
-                (1, 1);
+                    region.options.tileDimension)
+                .ceil() -
+            (1, 1);
 
-        final straightRectangleNW = (region.crs.latLngToXY(
-                  LatLng(rotatedRectangleLats.max, rotatedRectangleLngs.min),
-                  scaleLvl,
-                ) /
-                region.options.tileDimension)
-            .floor();
-        final straightRectangleSE = (region.crs.latLngToXY(
+        final straightRectangleNW =
+            (region.crs.latLngToXY(
+                      LatLng(
+                        rotatedRectangleLats.max,
+                        rotatedRectangleLngs.min,
+                      ),
+                      scaleLvl,
+                    ) /
+                    region.options.tileDimension)
+                .floor();
+        final straightRectangleSE =
+            (region.crs.latLngToXY(
                       LatLng(
                         rotatedRectangleLats.min,
                         rotatedRectangleLngs.max,
@@ -210,11 +223,17 @@ class TileCounters {
 
         for (int x = straightRectangleNW.$1; x <= straightRectangleSE.$1; x++) {
           bool foundOverlappingTile = false;
-          for (int y = straightRectangleNW.$2;
-              y <= straightRectangleSE.$2;
-              y++) {
-            final tile =
-                _Polygon((x, y), (x + 1, y), (x + 1, y + 1), (x, y + 1));
+          for (
+            int y = straightRectangleNW.$2;
+            y <= straightRectangleSE.$2;
+            y++
+          ) {
+            final tile = _Polygon(
+              (x, y),
+              (x + 1, y),
+              (x + 1, y + 1),
+              (x, y + 1),
+            );
             if (generatedTiles.contains(tile.hashCode)) continue;
             if (overlap(
               _Polygon(
@@ -249,15 +268,18 @@ class TileCounters {
 
     int tileCount = 0;
 
-    for (double zoomLvl = region.minZoom.toDouble();
-        zoomLvl <= region.maxZoom;
-        zoomLvl++) {
+    for (
+      double zoomLvl = region.minZoom.toDouble();
+      zoomLvl <= region.maxZoom;
+      zoomLvl++
+    ) {
       final scaleLvl = region.crs.scale(zoomLvl);
 
       final allOutlineTiles = <(int, int)>{};
 
-      final pointsOutline = customPolygonOutline
-          .map((e) => region.crs.latLngToXY(e, scaleLvl).floorToDouble());
+      final pointsOutline = customPolygonOutline.map(
+        (e) => region.crs.latLngToXY(e, scaleLvl).floorToDouble(),
+      );
 
       for (final triangle in Earcut.triangulateRaw(
         List.generate(
@@ -316,25 +338,26 @@ class TileCounters {
   /// Returns the number of tiles within a [DownloadableRegion] with generic
   /// type [MultiRegion]
   @internal
-  static int multiTiles(DownloadableRegion<MultiRegion> region) =>
-      region.originalRegion.regions
-          .map(
-            (subRegion) => subRegion
-                .toDownloadable(
-                  minZoom: region.minZoom,
-                  maxZoom: region.maxZoom,
-                  options: region.options,
-                  start: region.start,
-                  end: region.end,
-                  crs: region.crs,
-                )
-                .when(
-                  rectangle: rectangleTiles,
-                  circle: circleTiles,
-                  line: lineTiles,
-                  customPolygon: customPolygonTiles,
-                  multi: multiTiles,
-                ),
-          )
-          .sum;
+  static int multiTiles(DownloadableRegion<MultiRegion> region) => region
+      .originalRegion
+      .regions
+      .map(
+        (subRegion) => subRegion
+            .toDownloadable(
+              minZoom: region.minZoom,
+              maxZoom: region.maxZoom,
+              options: region.options,
+              start: region.start,
+              end: region.end,
+              crs: region.crs,
+            )
+            .when(
+              rectangle: rectangleTiles,
+              circle: circleTiles,
+              line: lineTiles,
+              customPolygon: customPolygonTiles,
+              multi: multiTiles,
+            ),
+      )
+      .sum;
 }
